@@ -246,19 +246,28 @@ EXPERIENCE = [('Exceptional quality', 'We always inspect our work to ensure our 
               ('Zero cleanup stress', 'No dust, no tools and no mess. We clean up every day that we’re on the job to ensure your safety and ease of living.'),
               ('Effective communication', 'We are with you every step of the way. We listen to your needs and make sure any change to the project is communicated with you directly, first.')]
 
-# Google reviews, as shown on the client's previous site
-REVIEWS = [('The BEST experience we’ve ever had with painters: they were communicative and immediately responsive throughout, they showed up ON TIME with all the equipment, paint, etc., they were clean and tidy, they did the job expertly and within the time frame they estimated, and they were respectful to us and to each other. LOVE THEM!', 'Barbara Boutsikaris'),
-           ('Professional is not a large enough word to describe PWP’s craftsmanship and commitment with my recent house painting project. Matt and Josh knew what they were doing, methodically and meticulously got it done, and the results are fantastic!', 'Pat Waterman'),
-           ('This house is a Victorian and had deferred maintenance. We are so happy to see it restored. My dad even loved them and he’s not easy to please! Highly recommend this skilled, high tech, high energy, “get it done” painting company.', 'K Raz'),
-           ('Our 16 year old kitchen cabinets were very worn and look like new again! You won’t be disappointed… highly recommend them!', 'Lara Militello'),
-           ('They helped me fix a crack from a previous painting company and made it look incredibly amazing. They painted shelves and baseboards with precision. Their mission for giving back to the homeless community is truly amazing.', 'Pam Mathe')]
+# Google review ratings and excerpts reproduced by the matched HomeAdvisor business profile.
+REVIEW_SOURCE = 'https://www.homeadvisor.com/rated.paintingwithpurpose.155889915.html'
+REVIEWS = [('Zach is always easy to work with and responsive.', 'Tommy H.', 5),
+           ('They did an excellent job at a reasonable price.', 'Deborah L.', 5),
+           ('…met our very specific, tight timeline…', 'Davis S.', 5)]
 
-CERTS = [('Certified', ['EPA RRP Certified Firm', 'OSHA 10 compliant', 'Registered Vermont contractor', 'Respirator fit testing',
+
+def review_card(quote, name, rating=None):
+    stars = ''
+    if isinstance(rating, int) and 1 <= rating <= 5:
+        star = '<img src="assets/review-star.svg" alt="" width="20" height="20" aria-hidden="true">'
+        stars = f'<div class="review-stars" role="img" aria-label="{rating} out of 5 stars">{star * rating}</div>'
+    return (f'<li>{stars}<blockquote>“{html.escape(quote)}”</blockquote>'
+            f'<p><span>{html.escape(name)}</span><span class="mute">November 2026 · <a href="{REVIEW_SOURCE}" target="_blank" rel="noopener">Google review via HomeAdvisor <span aria-hidden="true">↗</span></a></span></p></li>')
+
+
+CERTS = [('Training &amp; credentials', ['EPA RRP Certified Firm', 'OSHA 10 compliant', 'Registered Vermont contractor', 'Respirator fit testing',
                         'Google certified']),
-         ('Insured and in good standing', ['Fully insured', 'In good standing with the Vermont Secretary of State',
+         ('Insurance &amp; business standing', ['Fully insured', 'In good standing with the Vermont Secretary of State',
                                            'D-U-N-S Number (Dun &amp; Bradstreet)', 'EMR rating of 0.91 (FY26)',
                                            '100% commercial contractor pre-qualification record']),
-         ('Recognized', ['Meyers Cup grand prize champions, 2024', 'UVM business pitch competition grand prize winners, 2023',
+         ('Awards &amp; recognition', ['Meyers Cup grand prize champions, 2024', 'UVM business pitch competition grand prize winners, 2023',
                          'Catamount Innovation Fund selection, 2022–2023'])]
 
 
@@ -285,10 +294,33 @@ page('index.html', 'Painting With Purpose · A painting company born in Vermont,
   <h2>A painting company born in Vermont, for Vermonters.</h2>
   <div class="intro-txt">
     <p class="lede">Painting With Purpose is a professional painting and staining company serving the entire state of Vermont, eastern New York and western New Hampshire. We are award-winning for our precise work and our commitment to enriching Vermont communities through charitable causes that matter to Vermonters.</p>
-    <a class="ranked" href="https://www.contractorsranked.com/painters/essex-junction-vt" target="_blank" rel="noopener"><span>Ranked #1 for painters in Chittenden County</span><img src="https://www.contractorsranked.com/badges/contractors-ranked-listed.svg" alt="ContractorsRanked" width="240" height="80" loading="lazy"></a>
-    <a class="bbb-badge" href="https://www.bbb.org/us/vt/winooski/profile/residential-painter/painting-with-purpose-llc-0021-570442#sealclick" target="_blank" rel="noopener nofollow" aria-label="Verify Painting With Purpose BBB accreditation (opens in a new tab)"><img src="https://seal-boston.bbb.org/seals/blue-seal-200-42-bbb-570442.png" alt="BBB Accredited Business" width="200" height="42"></a>
   </div>
   {wc('leaves')}
+</section>
+
+<section class="proof-band" aria-labelledby="proof-title">
+  <div class="proof-head">
+    <h2 id="proof-title">Credentials at a glance</h2>
+    <a class="proof-more" href="#credentials">See all credentials <span aria-hidden="true">↓</span></a>
+  </div>
+  <ul class="proof-items">
+    <li><a href="https://www.bbb.org/us/vt/winooski/profile/residential-painter/painting-with-purpose-llc-0021-570442#sealclick" target="_blank" rel="noopener nofollow" aria-label="Verify BBB accreditation (opens in a new tab)">
+      <span class="proof-mark"><img src="https://seal-boston.bbb.org/seals/blue-seal-200-42-bbb-570442.png" alt="" width="200" height="42" loading="lazy"></span>
+      <strong>BBB accredited</strong><span class="proof-small">View business profile <span aria-hidden="true">↗</span></span>
+    </a></li>
+    <li><a href="https://www.contractorsranked.com/painters/essex-junction-vt" target="_blank" rel="noopener" aria-label="View ContractorsRanked listing (opens in a new tab)">
+      <span class="proof-mark"><img src="https://www.contractorsranked.com/badges/contractors-ranked-listed.svg" alt="" width="240" height="80" loading="lazy"></span>
+      <strong>Ranked #1 locally</strong><span class="proof-small">Chittenden County painters <span aria-hidden="true">↗</span></span>
+    </a></li>
+    <li><div>
+      <span class="proof-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15.5 5.8 21l3.3-1 1.8 1.8 1.3-4.2m3.8-2.1L18.2 21l-3.3-1-1.8 1.8-1.3-4.2"/><circle cx="12" cy="10" r="6.5"/><path d="m9.3 10 1.8 1.8 3.5-3.5"/></svg></span>
+      <strong>EPA RRP Certified Firm</strong><span class="proof-small">Lead-safe renovation</span>
+    </div></li>
+    <li><div>
+      <span class="proof-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-3.8 7-9.6V6.3l-7-3.1-7 3.1v5.1C5 17.2 12 21 12 21Z"/><path d="m9.1 11.8 2 2 4-4"/></svg></span>
+      <strong>Fully insured</strong><span class="proof-small">Registered Vermont contractor</span>
+    </div></li>
+  </ul>
 </section>
 
 {home_painting}
@@ -325,8 +357,8 @@ page('index.html', 'Painting With Purpose · A painting company born in Vermont,
   </div>
 </section>
 
-<section class="certs">
-  <p class="eyebrow">Certifications &amp; accreditations</p>
+<section class="certs" id="credentials" aria-labelledby="credentials-title" tabindex="-1">
+  <div class="certs-head"><p class="eyebrow">Certifications &amp; accreditations</p><h2 id="credentials-title">Professional credentials.</h2></div>
   <div class="certs-grid">{"".join(f'<div><h3>{h}</h3><ul>{"".join(f"<li>{c}</li>" for c in cs)}</ul></div>' for h, cs in CERTS)}</div>
 </section>
 
@@ -336,8 +368,8 @@ page('index.html', 'Painting With Purpose · A painting company born in Vermont,
 </section>
 
 <section class="reviews">
-  <div class="reviews-head"><h2>Enough of what we have to say.</h2><p class="lede">Hear from our best-in-class clientele.</p></div>
-  <ul class="reviews-list">{"".join(f'<li><blockquote>“{q}”</blockquote><p><span>{n}</span><span class="mute">Google review</span></p></li>' for q, n in REVIEWS)}</ul>
+  <div class="reviews-head"><h2>Enough of what we have to say.</h2><p class="lede">Recent reviews from our customers.</p></div>
+  <ul class="reviews-list">{"".join(review_card(*review) for review in REVIEWS)}</ul>
 </section>
 
 <section class="invite">
