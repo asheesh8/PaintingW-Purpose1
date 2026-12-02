@@ -1,4 +1,4 @@
-/* Painting With Purpose, demo 1: menu, solid header, hero clips, work peek, portfolio collage, forms. No libraries. */
+/* Painting With Purpose, demo 1: menu, solid header, hero clips, project gallery, forms. No libraries. */
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -85,45 +85,56 @@
     if (go && go.catch) go.catch(function () {});
   }
 
-  /* work index: a small photo follows the pointer over each row (pointer devices only) */
-  var peek = $('.peek');
-  if (peek && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    var pimg = $('img', peek), pal = $('.peek-pal', peek);
-    $$('.prow[data-peek]').forEach(function (row) {
-      new Image().src = row.dataset.peek;
-      /* the job's paint colors sit under the photo */
-      var chips = (row.dataset.palette || '').split('|').filter(Boolean).map(function (s) {
-        var p = s.split(':');
-        return '<span class="chip"><i style="background:' + p[1] + '"></i><b>' + p[0] + '</b><small>' + p[1] + '</small></span>';
-      }).join('');
-      row.addEventListener('mouseenter', function () { pimg.src = row.dataset.peek; pal.innerHTML = chips; peek.classList.add('on'); });
-      row.addEventListener('mouseleave', function () { peek.classList.remove('on'); });
-    });
-    document.addEventListener('mousemove', function (e) {
-      peek.style.left = (e.clientX + 24) + 'px';
-      peek.style.top = e.clientY + 'px';
-    }, { passive: true });
-  }
-
   /* contact: a "Request a proposal" link from a service preselects it */
   var want = new URLSearchParams(location.search).get('service');
   if (want) $$('select[name="service"] option').forEach(function (o) { if (o.dataset.k === want) o.selected = true; });
 
-  /* portfolio: a collage tile opens that job's sheet in a dialog */
+  /* Work: gallery tiles and legacy project links open the same complete story. */
   var dlg = $('.job-dlg');
   if (dlg && dlg.showModal) {
-    var opener;
-    $$('[data-job]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        opener = b;
-        $$('.job', dlg).forEach(function (a) { a.hidden = a.id !== 'job-' + b.dataset.job; });
-        dlg.showModal();
-        dlg.scrollTop = 0;
-      });
+    var opener, active, previousHash;
+    var tiles = $$('[data-job]');
+    var close = $('[data-close]', dlg);
+
+    function openJob(tile, linked) {
+      var key = tile.dataset.job;
+      var article = document.getElementById('job-' + key);
+      var heading = document.getElementById('title-' + key);
+      if (!article || !heading) return;
+      opener = tile;
+      active = '#' + article.id;
+      previousHash = linked ? '#project-gallery' : location.hash;
+      $$('.job', dlg).forEach(function (a) { a.hidden = a !== article; });
+      dlg.setAttribute('aria-labelledby', heading.id);
+      if (linked) tile.scrollIntoView({ block: 'nearest' });
+      else history.replaceState(null, '', active);
+      if (!dlg.open) dlg.showModal();
+      heading.focus({ preventScroll: true });
+      dlg.scrollTop = 0;
+    }
+
+    function openFromHash() {
+      var target = tiles.find(function (tile) { return location.hash === '#job-' + tile.dataset.job; });
+      if (target) openJob(target, true);
+      else if (dlg.open) dlg.close();
+    }
+
+    tiles.forEach(function (tile) {
+      tile.addEventListener('click', function () { openJob(tile, false); });
     });
-    $('[data-close]', dlg).addEventListener('click', function () { dlg.close(); });
-    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
-    dlg.addEventListener('close', function () { if (opener) opener.focus(); });
+    close.addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) {
+      if (e.target !== dlg) return;
+      var r = dlg.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close();
+    });
+    dlg.addEventListener('close', function () {
+      if (location.hash === active) history.replaceState(null, '', previousHash || location.pathname + location.search);
+      if (opener) opener.focus({ preventScroll: true });
+      active = null;
+    });
+    window.addEventListener('hashchange', openFromHash);
+    openFromHash();
   }
 
   /* where this visit came from, saved on the first page they land on (later pages only show this site as the referrer) */

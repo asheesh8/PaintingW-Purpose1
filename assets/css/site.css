@@ -249,42 +249,9 @@ body.menu-open { overflow: hidden; }
 .nf { min-height: calc(100svh - var(--hdr) - 120px); align-content: center; }
 .nf-links { display: flex; gap: 26px; font-size: 17px; }
 
-/* work index: names only; the photograph follows the cursor */
-.pindex { padding: 0 var(--g); }
-.pindex ul { border-top: 1px solid var(--line); }
-.prow { display: grid; grid-template-columns: 56px minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 22px 0; border-bottom: 1px solid var(--line); transition: color .3s, padding .4s var(--ease); }
-.prow .t { font: 400 clamp(28px, 3.2vw, 48px)/1.05 var(--serif); }
-.prow .k, .prow .l { font-size: 14px; color: var(--mute); }
-.pindex:hover .prow { color: var(--mute); }
-.pindex .prow:hover { color: var(--ink); padding-left: 12px; }
-.prow-img { display: none; }
-.peek { position: fixed; left: 0; top: 0; z-index: 40; width: min(30vw, 440px); aspect-ratio: 3 / 2; pointer-events: none; overflow: hidden; opacity: 0; transform: translate(-50%, -50%) scale(.94); transition: opacity .3s var(--ease), transform .3s var(--ease); }
-.peek.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-.peek { aspect-ratio: auto; overflow: visible; }
-.peek img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
-/* the job's paint colors, under the photo */
-.peek-pal { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--paper); box-shadow: 0 10px 30px rgba(10, 14, 16, .12); }
-.peek-pal .chip { display: grid; gap: 1px; padding: 0 0 10px; font-size: 12px; line-height: 1.3; }
-.peek-pal i { display: block; height: 44px; margin-bottom: 8px; }
-.peek-pal b, .peek-pal small { padding: 0 10px; font-weight: 500; }
-.peek-pal small { color: var(--mute); font-size: 11px; letter-spacing: .04em; }
-
-/* project pages */
-.pj-hero { position: relative; height: calc(100svh - var(--hdr)); min-height: 440px; overflow: hidden; background: var(--paper-2); }
-.pj-hero picture, .pj-hero img, .pj-hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.pj-head { padding: clamp(64px, 9vw, 140px) var(--g) clamp(40px, 6vw, 80px); display: grid; gap: 22px; max-width: 1200px; }
-.pj-head .big { max-width: 34ch; color: #45413c; font-size: clamp(21px, 1.8vw, 26px); line-height: 1.3; }
-.pj-body { display: grid; grid-template-columns: 3fr 2fr; gap: clamp(40px, 8vw, 140px); padding: 0 var(--g); }
-.pj-text p { font-size: 18px; max-width: 34em; }
-.pj-more { padding: var(--sec) var(--g) 0; }
-.pj-more img { width: 100%; max-height: 92svh; aspect-ratio: 3 / 2; object-fit: cover; }
 /* one photograph under the heading of the text pages */
 .page-photo { margin: 0 0 clamp(56px, 8vw, 120px); }
 .page-photo img { width: 100%; aspect-ratio: 16 / 9; max-height: 86svh; object-fit: cover; }
-.pj-text p + p { margin-top: 1em; }
-.pj-story { margin-top: 2.4em; padding-top: 22px; border-top: 1px solid var(--line); }
-.pj-story .eyebrow { margin-bottom: 14px; }
-.pj-side { display: grid; gap: 18px; align-content: start; }
 .credits { border-top: 1px solid var(--line); margin-bottom: 20px; }
 .credits > div { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .credits dt { color: var(--mute); }
@@ -292,11 +259,6 @@ body.menu-open { overflow: hidden; }
 .sw { display: grid; grid-template-columns: 40px 1fr; column-gap: 12px; align-items: center; font-size: 15px; }
 .sw i { grid-row: 1 / 3; width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
 .sw .meta { font-size: 12px; color: var(--mute); }
-.pj-next { padding: var(--sec) var(--g); display: grid; gap: 14px; }
-.pj-next a { font: 400 clamp(40px, 6vw, 96px)/1 var(--serif); }
-.pj-next a span { display: inline-block; color: var(--sky); transition: transform .4s var(--ease); }
-.pj-next a:hover span { transform: translateX(10px); }
-
 /* services */
 .svc { padding: 0 var(--g); }
 .svc-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(48px, 6vw, 88px) clamp(18px, 2.4vw, 32px); align-items: start; }
@@ -429,16 +391,28 @@ body.menu-open { overflow: hidden; }
 .job-dlg { width: min(1240px, calc(100vw - 32px)); max-width: none; max-height: calc(100svh - 32px); margin: auto; padding: 0; border: 0; background: var(--paper); color: var(--ink); overflow: auto; overscroll-behavior: contain; }
 html:has(.job-dlg[open]) { overflow: hidden; }
 .job-dlg::backdrop { background: rgba(10, 14, 16, .72); }
-.job { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 48px); padding: clamp(20px, 3vw, 40px); }
+.job-tools { position: sticky; top: 0; z-index: 3; display: flex; justify-content: flex-end; padding: 10px clamp(16px, 3vw, 40px); background: var(--paper); border-bottom: 1px solid var(--line); }
+.job-x { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font: 500 14px var(--sans); cursor: pointer; }
+.job-x span { margin-left: 5px; font-size: 18px; vertical-align: -1px; }
+.job { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-template-areas: 'head head' 'media details'; align-items: start; gap: clamp(20px, 3vw, 42px); padding: clamp(20px, 3vw, 40px); }
 .job[hidden] { display: none; }
+.job-head { grid-area: head; display: grid; gap: 8px; max-width: 72ch; }
+.job-head h2 { font-size: clamp(34px, 5vw, 62px); }
+.job-head h2:focus { outline: none; }
+.job-head > p:not(.eyebrow) { font-size: clamp(16px, 1.5vw, 20px); color: #45413c; }
+.job-media { grid-area: media; display: grid; gap: 8px; }
 .job-pics { display: grid; gap: 8px; }
-.job-pics figure { position: relative; }
-.job-pics img { width: 100%; height: auto; max-height: 78svh; object-fit: contain; background: var(--paper-2); }
-.job-pics figcaption { position: absolute; top: 12px; left: 12px; padding: 5px 9px; background: rgba(250, 248, 244, .92); font: 500 11px var(--sans); letter-spacing: .1em; text-transform: uppercase; }
-.job-txt { position: sticky; top: 0; align-self: start; display: grid; gap: 16px; padding-top: 36px; }
-.job-txt h2 { font-family: var(--serif); font-size: clamp(28px, 2.6vw, 40px); line-height: 1.1; }
-.job-txt > p:not(.eyebrow) { color: #45413c; }
-.job-x { position: sticky; top: 0; float: right; z-index: 2; margin: 12px 12px 0 0; padding: 10px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font: 500 14px var(--sans); cursor: pointer; }
+.job-media figure { position: relative; }
+.job-media img { width: 100%; height: auto; max-height: 78svh; object-fit: contain; background: var(--paper-2); }
+.job-motion video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--paper-2); opacity: 0; }
+.job-motion video.ready { opacity: 1; }
+.job-media figcaption { position: absolute; top: 12px; left: 12px; padding: 5px 9px; background: rgba(250, 248, 244, .92); font: 500 11px var(--sans); letter-spacing: .1em; text-transform: uppercase; }
+.job-txt { grid-area: details; display: grid; gap: 24px; }
+.job-detail { display: grid; gap: 10px; }
+.job-detail + .job-detail { padding-top: 18px; border-top: 1px solid var(--line); }
+.job-story { display: grid; gap: 12px; color: #45413c; }
+.job-detail .credits { margin-bottom: 0; }
+.job:not(:has(.job-txt:not([hidden]))) .job-media { grid-column: 1 / -1; }
 .ba-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(48px, 6vw, 80px) clamp(18px, 2.4vw, 32px); padding: 0 var(--g); }
 .ba-frame { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--paper-2); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .ba-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -514,9 +488,13 @@ html:has(.job-dlg[open]) { overflow: hidden; }
   .collage ul { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 44vw; gap: 3px; }
   .cl-xl, .cl-l { grid-column: span 2; grid-row: span 2; }
   .cl-w { grid-column: span 2; grid-row: span 1; }
-  .job { grid-template-columns: 1fr; padding: 16px; }
-  .job-txt { position: static; padding-top: 0; order: -1; }
-  .job-pics img { max-height: none; }
+  .job { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'cover' 'details' 'photos'; padding: 16px; }
+  .job:not(:has(.job-txt:not([hidden]))) { grid-template-areas: 'head' 'cover' 'photos'; }
+  .job-media { display: contents; }
+  .job-cover { grid-area: cover; }
+  .job-pics { grid-area: photos; }
+  .job-media img { max-height: none; }
+  .job .palette { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); }
   .perks-wrap { grid-template-columns: 1fr; }
   .ab-ch { grid-template-columns: 1fr; }
   .ab-photo { grid-column: auto; }
@@ -544,12 +522,7 @@ html:has(.job-dlg[open]) { overflow: hidden; }
   .invite-media { height: 72svh; }
   .invite-txt { padding: 40px var(--g) 56px; }
   .contact-media { height: 46svh; }
-  .prow { grid-template-columns: 36px minmax(0, 1fr); padding: 0 0 22px; }
-  .prow-img { display: block; grid-column: 1 / -1; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin: 22px 0 6px; }
-  .pindex .prow:hover { padding-left: 0; }
-  .prow .k, .prow .l { display: none; }
-  .peek { display: none; }
-  .pj-body, .form-sec { grid-template-columns: 1fr; }
+  .form-sec { grid-template-columns: 1fr; }
   .svc li { grid-template-columns: 36px minmax(0, 1fr); }
   .svc li p { grid-column: 2; }
   .roles a { grid-template-columns: minmax(0, 1fr) auto; }
@@ -579,4 +552,10 @@ html:has(.job-dlg[open]) { overflow: hidden; }
 .bbb-badge { display: inline-block; width: fit-content; }
 .bbb-badge img { display: block; max-width: 100%; height: auto; }
 #project-gallery { scroll-margin-top: 100px; }
-#project-gallery > .lede { margin: 12px 0 28px; }
+.work-gallery { padding-top: clamp(30px, 5vw, 76px); }
+.work-gallery h1 { margin-top: 8px; font-size: clamp(42px, 6vw, 84px); }
+#project-gallery > .lede { margin: 8px 0 clamp(20px, 3vw, 34px); }
+.ftr-bot a { text-decoration: underline; text-underline-offset: 3px; }
+.ftr-bot a:hover { color: var(--navy); }
+
+.job-txt[hidden] { display: none; }

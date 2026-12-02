@@ -33,14 +33,15 @@ MENU = [('index.html', 'Home'), ('work.html', 'Work'), ('services.html', 'Servic
 ORDER = ['project-sigma-phi-house.html', 'project-queen-anne-victorian.html', 'project-library.html',
          'project-built-ins-and-porch.html', 'project-lake-cottage.html', 'project-red-shingle-colonial.html',
          'project-dealership.html']
-# the one frame that leads each project page
+# the one frame that leads each project story
 LEAD = {'project-sigma-phi-house.html': 'assets/hero/sigma-wide.jpg', 'project-queen-anne-victorian.html': 'assets/hero/victorian-wide.jpg',
         'project-library.html': 'assets/hero/library-wide.jpg', 'project-built-ins-and-porch.html': 'assets/img/pwp-1094.jpg',
         'project-lake-cottage.html': 'assets/img/pwp-0701.jpg', 'project-red-shingle-colonial.html': 'assets/img/pwp-0631.jpg',
         'project-dealership.html': 'assets/img/pwp-1337.jpg'}
 MORE = {'project-sigma-phi-house.html': 'assets/img/pwp-0179-door.jpg', 'project-queen-anne-victorian.html': 'assets/img/pwp-0058-gable.jpg',
         'project-library.html': 'assets/img/pwp-0856.jpg', 'project-built-ins-and-porch.html': 'assets/img/pwp-1094-shelves.jpg',
-        'project-lake-cottage.html': 'assets/img/pwp-0686.jpg', 'project-red-shingle-colonial.html': 'assets/img/pwp-0631-windows.jpg'}
+        'project-lake-cottage.html': 'assets/img/pwp-0686.jpg', 'project-red-shingle-colonial.html': 'assets/img/pwp-0631-windows.jpg',
+        'project-dealership.html': 'assets/img/pwp-1335.jpg'}
 POS = {'assets/img/pwp-0701.jpg': '40% 60%', 'assets/img/pwp-1337.jpg': '50% 40%', 'assets/img/pwp-1094.jpg': '50% 40%'}
 
 
@@ -72,7 +73,7 @@ def wc(name):
 
 def hero_media(name, alt, eager=False, tall_only=False, clip=True):
     """One of the four hero photographs: a wide still with a tall crop for phones, plus its silent clip when it exists
-    (each clip is used once on the site: Sigma on home, Victorian and Library on their project pages, Porch on contact)."""
+    (each clip is used once on the site: Sigma on home, Victorian and Library in their gallery stories, Porch on contact)."""
     wide, tall = f'assets/hero/{name}-wide.jpg', f'assets/hero/{name}-tall.jpg'
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
     if tall_only or not os.path.exists(wide):
@@ -144,7 +145,7 @@ def page(fn, title, desc, body, current=None, og='assets/og.jpg', over=False):
   <ul class="ftr-links"><li><a href="tel:{TEL}">802-PAINTER</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li class="mute">{ADDRESS}</li>{"".join(f'<li class="mute">{d} · {h}</li>' for d, h in HOURS)}</ul>
   <ul class="ftr-links"><li><a href="work.html">Work</a></li><li><a href="services.html">Services</a></li><li><a href="about.html">About</a></li><li><a href="purpose.html">Purpose</a></li><li><a href="careers.html">Careers</a></li><li><a href="contact.html">Contact</a></li></ul>
   <ul class="ftr-social" aria-label="Follow us">{"".join(f'<li><a href="{u}" target="_blank" rel="noopener">{n}</a></li>' for n, u in SOCIALS)}</ul>
-  <p class="ftr-bot"><span>© 2026 Painting With Purpose LLC</span><span>Part of every job goes to CVOEO.</span><span>Site by ArkiTech Solutions</span></p>
+  <p class="ftr-bot"><span>© 2026 Painting With Purpose LLC</span><span>Painting to make a difference.</span><span>Site by <a href="https://arkitech-sol.com/">ArkiTech Solutions</a></span></p>
 </footer>
 <script src="assets/js/site.js"></script>
 </body>
@@ -195,6 +196,10 @@ PAINTING_CARDS = [('Interior services', 'Fresh paint for walls and ceilings, ref
                   ('Exterior services', 'Painting and staining for homes and commercial buildings. We wash and prep the surfaces and address rot and damaged wood as needed before applying the finish.', EXTERIOR_SCOPE)]
 
 
+def project_link(fn):
+    return f'work.html#job-{fn.removesuffix(".html")}'
+
+
 def painting_photo(fn, eyebrow, h, src, alt, hint, link, lens):
     hint = f'\n        <p class="painting-invite">{hint}</p>' if hint else ''
     return f'''    <div class="painting-photo" data-dark{" data-detail-lens" if lens else ""}>
@@ -202,7 +207,7 @@ def painting_photo(fn, eyebrow, h, src, alt, hint, link, lens):
       <div class="painting-photo-title">
         <p class="eyebrow">{eyebrow}</p>
         <h3>{h}</h3>{hint}
-        <a class="painting-project-link" href="{fn}">{link} <span aria-hidden="true">↗</span></a>
+        <a class="painting-project-link" href="{project_link(fn)}">{link} <span aria-hidden="true">↗</span></a>
       </div>
     </div>'''
 
@@ -259,7 +264,7 @@ CERTS = [('Certified', ['EPA RRP Certified Firm', 'OSHA 10 compliant', 'Register
 
 def where(fn, place, note):
     """Small caption on each home photo: which job it is and where."""
-    return f'<a class="where" href="{fn}"><span class="where-t">{P[fn]["title"]}</span><span class="where-l">{place} · {note}</span></a>'
+    return f'<a class="where" href="{project_link(fn)}"><span class="where-t">{P[fn]["title"]}</span><span class="where-l">{place} · {note}</span></a>'
 
 
 page('index.html', 'Painting With Purpose · A painting company born in Vermont, for Vermonters',
@@ -338,7 +343,7 @@ page('index.html', 'Painting With Purpose · A painting company born in Vermont,
 <section class="invite">
   <figure class="invite-media" id="porch-detail" data-dark data-detail-lens>{hero_media('porch', 'A freshly painted covered porch with a diamond pattern in the floor', tall_only=True, clip=False)}</figure>
   <div class="invite-txt">
-    <p class="invite-beat"><a href="project-built-ins-and-porch.html">Museum renovation · Middlebury</a></p>
+    <p class="invite-beat"><a href="{project_link('project-built-ins-and-porch.html')}">Museum renovation · Middlebury</a></p>
     <h2>{CTA}.</h2>
     <p>Careful prep, a clean site at the end of every day, and a written proposal for your project.</p>
     <p class="invite-links"><a class="tlink" href="contact.html">Request a proposal</a><a href="tel:{TEL}">802-PAINTER</a></p>
@@ -346,53 +351,30 @@ page('index.html', 'Painting With Purpose · A painting company born in Vermont,
 </section>''', over=True)
 
 
-# ---------------------------------------------------------------- work: a quiet index, photos appear on hover
+# Project stories now live in the gallery, with old project URLs kept as redirects.
 def POSATTR(fn):
     return f' style="object-position:{POS[LEAD[fn]]}"' if LEAD[fn] in POS else ''
 
 
-def peek_src(fn):
-    md = LEAD[fn].replace('.jpg', '-md.jpg')
-    return md if os.path.exists(md) else LEAD[fn]
+def legacy_page(filename, target, title, label):
+    with open(filename, 'w', encoding='utf-8') as legacy:
+        legacy.write(f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="0; url={target}">
+<link rel="canonical" href="{SITE}/work.html">
+<title>{title} · Painting With Purpose</title>
+</head>
+<body><p><a href="{target}">{label}</a></p></body>
+</html>
+""")
 
 
-def palette_attr(fn):
-    """The job's paint colors as name:hex pairs, shown under the photo that follows the cursor."""
-    sw = re.findall(r'background:(#[0-9A-Fa-f]{6})"></i><span>([^<]+)</span>', P[fn]['palette'])
-    return '|'.join(f'{n}:{c}' for c, n in sw)
+for fn in ORDER:
+    legacy_page(fn, project_link(fn), P[fn]['title'], f'Open {P[fn]["title"]} in the project gallery')
 
-
-rows = ''.join(
-    f'<li><a class="prow" href="{fn}" data-peek="{peek_src(fn)}" data-palette="{palette_attr(fn)}">'
-    f'<img class="prow-img" src="{peek_src(fn)}" alt="" loading="lazy" decoding="async"{POSATTR(fn)}>'
-    f'<span class="n">{i:02d}</span><span class="t">{P[fn]["title"]}</span><span class="k">{P[fn]["kind"].split(" · ")[-1]}</span><span class="l">{P[fn]["loc"]}</span></a></li>'
-    for i, fn in enumerate(ORDER, 1))
-# ---------------------------------------------------------------- project pages: one photograph, then words
-def story(d):
-    """The story behind the job, from the client: add a "story" list of paragraphs to the project in tools/projects.json."""
-    return f'<div class="pj-story"><p class="eyebrow">The story</p>{"".join(f"<p>{t}</p>" for t in d["story"])}</div>' if d.get('story') else ''
-
-
-for i, fn in enumerate(ORDER):
-    d = P[fn]
-    facts = d['facts'].replace('<dt>', '<div><dt>').replace('</dd>', '</dd></div>') + '<div><dt>Photography</dt><dd>Gabe Dunn</dd></div>'
-    nxt = ORDER[(i + 1) % len(ORDER)]
-    slot = LEAD[fn].split('/')[-1].replace('-wide.jpg', '') if LEAD[fn].startswith('assets/hero/') else None
-    hero = hero_media(slot, plain(d['title']), eager=True, clip=slot != 'sigma') if slot else img(LEAD[fn], plain(d['title']), eager=True)
-    more = f'<figure class="pj-more" data-detail-lens>{img(MORE[fn], plain(d["title"]) + ", detail", sizes="(max-width: 760px) 100vw, 70vw")}</figure>\n' if fn in MORE else ''
-    lens = ' data-detail-lens' if fn == 'project-dealership.html' else ''
-    body = f'''<section class="pj-hero"{lens}>{hero}</section>
-<section class="pj-head">
-  <p class="eyebrow">{d['kind']}</p>
-  <h1>{d['title']}</h1>
-  <p class="big">{d['lede']}</p>
-</section>
-<section class="pj-body">
-  <div class="pj-text">{''.join(f'<p>{t}</p>' for t in d['text'])}{story(d)}</div>
-  <div class="pj-side"><dl class="credits">{facts}</dl><p class="eyebrow">Palette</p><div class="palette">{d['palette']}</div></div>
-</section>
-{more}<section class="pj-next"><p class="eyebrow">Next project</p><a href="{nxt}">{P[nxt]['title']} <span>→</span></a></section>'''
-    page(fn, f'{plain(d["title"])} · Painting With Purpose', plain(d['lede']), body, 'work.html', og=LEAD[fn])
 
 # ---------------------------------------------------------------- services: words only
 # (anchor, name, line under it, photo, alt, what "Learn more" opens: a checklist or a sentence)
@@ -449,37 +431,38 @@ page('services.html', 'Services · Painting With Purpose',
   <figure class="area-fig">{SERVICE_MAP}</figure>
 </section>''', 'services.html')
 
-# ---------------------------------------------------------------- purpose: words only
+# ---------------------------------------------------------------- purpose
 page('purpose.html', 'Purpose · Painting With Purpose',
-     'Part of every job goes to CVOEO to help Vermonters move from shelter into a home. $15,000 and counting.',
+     'Painting to make a difference. Painting With Purpose gives 1% of each base painting contract to a charitable cause the client chooses.',
      f'''<section class="phead">
-  <p class="eyebrow">Purpose</p>
-  <h1>We paint to help end homelessness in Vermont.</h1>
+  <p class="eyebrow">Our purpose</p>
+  <h1>Painting to make a difference.</h1>
+  <p class="lede">We want the work we do to leave something good behind, both on the places we paint and in the communities we call home.</p>
 </section>
 <figure class="page-photo">{img('assets/img/pwp-1247.jpg', 'The Painting With Purpose booth at a street fair in a Vermont town', eager=True)}</figure>
 <section class="prose">
-  <p class="big">Homelessness touches the whole community, and the answers are few. We wanted our work to be one of them.</p>
-  <p>Part of the profit from every job goes to CVOEO, the Champlain Valley Office of Economic Opportunity. It helps people in shelters move into permanent housing by covering security deposits, a first month’s rent and utilities. So far that is more than $15,000, and more than a dozen people in secure homes. It adds nothing to your price.</p>
-  <p>Zach Dunn and Josh Malek started Painting With Purpose in 2022 to show that a painting company could be very good at the work and good for the place it works. In 2024 it won the first Joy and Jerry Meyers Cup at UVM. Today 1% of every base painting contract goes to a charitable cause chosen by the client. <a class="tlink" href="about.html">Our story</a></p>
-  <p><a class="tlink" href="https://www.cvoeo.org/" target="_blank" rel="noopener">About CVOEO ↗</a></p>
+  <p class="big">One project. A cause that matters to you.</p>
+  <p>When your project is complete, Painting With Purpose gives 1% of your base painting contract to a charitable cause you choose. It doesn’t add anything to your price.</p>
+  <p>Our giving started with a focus on housing in Vermont. We’re expanding it because different causes matter to different people. If there’s an organization doing work you believe in, tell us about it. If you’re not sure where to start, we can suggest local nonprofits to explore.</p>
+  <p><a class="tlink" href="about.html">Read our story</a></p>
 </section>
 <figure class="wc-band">{wc('church')}</figure>
 <section class="quote">
-  <blockquote>“Their mission for giving back to the homeless community is truly amazing.”</blockquote>
-  <p class="eyebrow">Pam Mathe · Google review</p>
+  <p class="big">Let’s talk about your project.</p>
+  <p><a class="tlink" href="contact.html#proposal">Request a proposal</a></p>
 </section>''', 'purpose.html')
 
 # ---------------------------------------------------------------- about: Zach's story, by year
 # Copy is the polished draft of Zach's Nov 7 text (copy/about-us-v2.md), pending his final revision.
-# The three photos are stand-ins until the personal shots arrive: Zach on a job, the crew at the Elm Street shop, the Meyers Cup or CVOEO.
+# The three photos are stand-ins until the personal shots arrive: Zach on a job, the crew at the Elm Street shop, the Meyers Cup or a community event.
 STORY = [('2021', 'How it started', [
     'In October 2021, Zach Dunn was sitting in a marketing management class when someone from Collegiate Entrepreneurs gave a one-minute pitch for an internship that combined painting with running a business. Zach had already run Dunn Brothers Mobile Auto Detailing for two years. When the sign-up sheet came around, he wrote his name on it.',
     'Soon after, he was riding along with the manager who had made the pitch, learning about painting and how the program worked. Over the next few weeks he went to the internship meetings and learned the logistics behind the work.',
-    'That same fall, Paul Dragon, president of CVOEO, spoke to Zach’s leadership and organizational behavior class. He talked about his life, his role, and what CVOEO does for the Burlington community. Zach was struck by Paul’s character and his story, and made up his mind to meet him again.',
-    'Over the December break, walking through downtown Burlington, Zach saw people shivering at bus stops and on park benches, wearing jacket over jacket. He remembered that CVOEO was one of the organizations helping people without shelter, and realized that what he had learned running his own business could be put to work for them.',
+    'That same fall, Paul Dragon spoke to Zach’s leadership and organizational behavior class about his life and the work local nonprofits do for the Burlington community. Zach was struck by Paul’s character and his story, and made up his mind to meet him again.',
+    'Over the December break, walking through downtown Burlington, Zach saw people shivering at bus stops and on park benches, wearing jacket over jacket. He thought about the local groups helping people without shelter and realized he could put what he had learned running his own business to work for his neighbors.',
     'By the end of the break, Zach had a job at Job Well Done LLC, a painting company in Burlington, and worked around his classes to learn the trade. There he became friends with Josh, a painter who had recently moved to Vermont and had been painting since high school. They had the same work ethic and the same eye for detail, and by the end of January, Zach could see the friendship becoming a partnership.']),
   ('2022', 'Painting With Purpose', [
-    'On February 6, 2022, the State of Vermont granted Zach Dunn and Joshua Malek a partnership for Painting With Purpose LLC. The mission was to beautify the greater Burlington area and help solve Vermont’s homelessness crisis by partnering with CVOEO. A portion of the profit from every job would go to people in shelters working toward permanent housing, to help cover security deposits, first month’s rent and utilities.',
+    'On February 6, 2022, the State of Vermont granted Zach Dunn and Joshua Malek a partnership for Painting With Purpose LLC. The mission was to beautify the greater Burlington area and support Vermonters working toward stable housing. A portion of the profit from every job would go to people in shelters working toward permanent housing, to help cover security deposits, first month’s rent and utilities.',
     'The first job came that March: a whole-house interior, with every ceiling, wall, trim and door repainted. Through the summer and fall, a four-person crew completed more than 40 jobs, large and small, and raised more than $10,500 for the cause.']),
   ('2023', 'One hundred jobs', [
     'Zach graduated in the summer of 2023. By then Painting With Purpose had passed 100 jobs, grown to 14 team members, and given $15,000 toward ending homelessness in Vermont.']),
@@ -508,7 +491,7 @@ page('about.html', 'About · Painting With Purpose',
      f'''<section class="phead">
   <p class="eyebrow">About us</p>
   <h1>A sign-up sheet, a cold walk, and a friendship on a paint crew.</h1>
-  <p class="lede">Zach Dunn and Josh Malek founded Painting With Purpose in February 2022 to paint the greater Burlington area beautifully and help end homelessness in Vermont. Since then the company has completed well over 100 jobs, won the inaugural Joy and Jerry Meyers Cup, and works from its own shop in Winooski.</p>
+  <p class="lede">Zach Dunn and Josh Malek founded Painting With Purpose in February 2022 to do careful painting work and give back to Vermont communities. Since then the company has completed well over 100 jobs, won the inaugural Joy and Jerry Meyers Cup, and works from its own shop in Winooski.</p>
 </section>
 <figure class="page-photo">{img('assets/img/pwp-1247.jpg', 'The Painting With Purpose booth at a street fair in a Vermont town', eager=True)}</figure>
 {chr(10).join(chapter(*c) for c in STORY)}
@@ -615,68 +598,65 @@ def thumb(src):
 
 
 def job(key):
-    """(id, title, eyebrow, note, tile photo, [(photo, label)], project page) for a project page or a transformation."""
+    """The tile and photo set for a project or a before/after transformation."""
     if key in P:
         d = P[key]
-        pics = [LEAD[key]] + [g[1] for g in d.get('gallery', [])] + ([MORE[key]] if key in MORE else [])
-        pics = [x for i, x in enumerate(pics) if x not in pics[:i] and x not in NEVER]
-        return (key.replace('.html', ''), d['title'], d['kind'], d['lede'], LEAD[key], [(x, '') for x in pics], key)
+        pics = dict.fromkeys([LEAD[key]] + [g[1] for g in d.get('gallery', [])] + ([MORE[key]] if key in MORE else []))
+        return (key.removesuffix('.html'), d['title'], d['kind'], d['lede'], LEAD[key], [(x, '') for x in pics if x not in NEVER])
     t = TFD[key]
     return (key, t['title'], t['cat'].capitalize(), t['note'], f'assets/ba/{key}-after.jpg',
-            [(f'assets/ba/{key}-after.jpg', 'Finished'), (f'assets/ba/{key}-before.jpg', 'Where it started')], None)
+            [(f'assets/ba/{key}-after.jpg', 'Finished'), (f'assets/ba/{key}-before.jpg', 'Where it started')])
 
 
 def tile(key, size):
-    k, title, eyebrow, note, src, pics, link = job(key)
+    k, title, eyebrow, _, src, _ = job(key)
     return (f'<li class="cl cl-{size}"><button type="button" data-job="{k}" aria-haspopup="dialog">'
             f'<img src="{thumb(src)}" alt="" loading="lazy" decoding="async"{POSATTR(key) if key in P else ""}>'
             f'<span class="cl-cap"><span class="cl-e">{eyebrow}</span><span class="cl-t">{title}</span></span></button></li>')
 
 
+def job_figure(key, title, x, label, index):
+    alt = html.escape(plain(title) + ", " + (label.lower() or ("project overview" if index == 0 else f"detail {index}")), quote=True)
+    slot = {'project-library.html': 'library', 'project-queen-anne-victorian.html': 'victorian'}.get(key) if index == 0 else None
+    media = hero_media(slot, alt) if slot else img(x, alt, sizes='(max-width: 760px) 100vw, 60vw')
+    return (f'<figure{" class=job-motion" if slot else ""}>{media}'
+            + (f'<figcaption>{label}</figcaption>' if label else '') + '</figure>')
+
+
 def job_sheet(key):
-    k, title, eyebrow, note, src, pics, link = job(key)
-    figs = ''.join(f'<figure>{img(x, plain(title) + ", " + (lab.lower() or "photo " + str(i + 1)), sizes="(max-width: 760px) 100vw, 60vw")}'
-                   + (f'<figcaption>{lab}</figcaption>' if lab else '') + '</figure>' for i, (x, lab) in enumerate(pics))
-    side = f'<dl class="credits">{P[key]["facts"].replace("<dt>", "<div><dt>").replace("</dd>", "</dd></div>")}</dl>' if link else ''
-    more = f'<p><a class="tlink" href="{link}">The full project</a></p>' if link else ''
+    k, title, eyebrow, note, _, pics = job(key)
+    d = P.get(key)
+    details = ''
+    if d:
+        paragraphs = ''.join(f'<p>{t}</p>' for t in d['text'] + d.get('story', []))
+        facts = d['facts'].replace('<dt>', '<div><dt>').replace('</dd>', '</dd></div>')
+        facts += '<div><dt>Photography</dt><dd>Gabe Dunn</dd></div>'
+        details = f'''<section class="job-detail"><h3 class="eyebrow">The story</h3><div class="job-story">{paragraphs}</div></section>
+      <section class="job-detail"><h3 class="eyebrow">Project details</h3><dl class="credits">{facts}</dl></section>
+      <section class="job-detail"><h3 class="eyebrow">Color palette</h3><div class="palette">{d['palette']}</div></section>'''
+    figs = [job_figure(key, title, x, label, i) for i, (x, label) in enumerate(pics)]
     return f'''<article class="job" id="job-{k}" hidden>
-    <div class="job-pics">{figs}</div>
-    <div class="job-txt"><p class="eyebrow">{eyebrow}</p><h2>{title}</h2><p>{note}</p>{side}{more}</div>
+    <header class="job-head"><p class="eyebrow">{eyebrow}</p><h2 id="title-{k}" tabindex="-1">{title}</h2><p>{note}</p></header>
+    <div class="job-media"><div class="job-cover">{figs[0]}</div>
+      <div class="job-pics">{"".join(figs[1:])}</div>
+    </div>
+    <div class="job-txt"{"" if details else " hidden"}>{details}</div>
   </article>'''
 
 
 page('work.html', 'Work · Painting With Purpose', 'Homes, halls and storefronts painted by Painting With Purpose across Greater Burlington.',
-     f'''<section class="phead">
-  <p class="eyebrow">Work</p>
-  <h1>Homes, halls and storefronts.</h1>
-  <p class="lede">Explore a featured project or <a class="tlink" href="#project-gallery">jump to the project gallery</a>.</p>
-  {wc('brush')}
-</section>
-<section class="pindex" aria-label="Featured projects"><ul>{rows}</ul></section>
-<div class="peek" aria-hidden="true"><img alt=""><div class="peek-pal"></div></div>
-<section class="collage" id="project-gallery" aria-labelledby="gallery-title">
-  <h2 id="gallery-title">Project gallery and transformations.</h2>
-  <p class="lede">Open any photo to take a closer look at the job.</p>
+     f'''<section class="collage work-gallery" id="project-gallery" aria-labelledby="gallery-title">
+  <p class="eyebrow">Our work</p>
+  <h1 id="gallery-title">Project gallery.</h1>
+  <p class="lede">Open a project to see the work up close.</p>
   <ul>{"".join(tile(k, z) for k, z in COLLAGE)}</ul>
 </section>
-<dialog class="job-dlg" aria-label="Job details">
-  <button class="job-x" type="button" data-close>Close</button>
+<dialog class="job-dlg" aria-label="Project details">
+  <div class="job-tools"><button class="job-x" type="button" data-close>Close <span aria-hidden="true">×</span></button></div>
   {"".join(job_sheet(k) for k, _ in COLLAGE)}
 </dialog>''', 'work.html')
 
-with open('transformations.html', 'w', encoding='utf-8') as legacy:
-    legacy.write(f"""<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="refresh" content="0; url=work.html#project-gallery">
-<link rel="canonical" href="{SITE}/work.html">
-<title>Portfolio moved · Painting With Purpose</title>
-</head>
-<body><p>The Portfolio is now part of <a href="work.html#project-gallery">Work</a>.</p></body>
-</html>
-""")
+legacy_page('transformations.html', 'work.html#project-gallery', 'Portfolio moved', 'Open the project gallery')
 
 # ---------------------------------------------------------------- 404 (Vercel serves 404.html for missing paths)
 page('404.html', 'Page not found · Painting With Purpose', 'This page could not be found.',
