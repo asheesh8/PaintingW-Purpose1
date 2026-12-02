@@ -386,7 +386,7 @@ SV = [('residential', 'Residential painting', 'We’ll restore the beauty of you
        'assets/ba/deck-01-after.jpg', 'A back deck after washing and a solid stain',
        'Washing, sanding and repair first, then stain or paint for wood, composite and metal decks, porches and verandas.'),
       ('irc', 'IRC compliance inspections', 'Ensure compliance with local jurisdictions to maintain healthy and safe spaces for your tenants.',
-       'assets/img/pwp-0058-gable.jpg', 'The painted gable of an older Victorian home',
+       'assets/img/pwp-0631-painter.jpg', 'Painter working by a window on a red-shingled home',
        'For landlords and property managers. As an EPA RRP Certified Firm, we handle any follow-up work in older buildings lead-safe, from the first scrape.'),
       # TODO: swap in the client's drywall photo when it arrives
       ('sheetrock', 'Sheetrock hanging, taping & repairs', 'Impressive sheetrock services to complement our painting abilities.',
@@ -426,9 +426,26 @@ page('services.html', 'Services · Painting With Purpose',
   <div class="area-txt">
     <p class="eyebrow">Where we work</p>
     <h2>All of Vermont, and a little past its borders.</h2>
-    <p class="lede">Based in Winooski, we paint across Vermont, in Clinton, Essex, Warren and Washington counties in New York, and in Grafton, Sullivan and Cheshire counties in New Hampshire. Just outside the haze? Ask us anyway.</p>
+    <p class="lede" id="service-coverage" aria-live="polite">Based in Winooski, we paint throughout Vermont and in neighboring counties in New York and New Hampshire.</p>
+    <p><a class="tlink" href="contact.html#proposal">Ask about your town</a> · <a class="tlink" href="https://www.google.com/maps/dir/?api=1&amp;destination=133%20Elm%20Street%2C%20Winooski%2C%20VT%2005404">Directions to our office ↗</a></p>
+    <noscript><p>New York: Clinton, Essex, Warren and Washington counties. New Hampshire: Grafton, Sullivan and Cheshire counties.</p></noscript>
   </div>
-  <figure class="area-fig">{SERVICE_MAP}</figure>
+  <figure class="area-fig" data-service-map>
+    <div class="area-toolbar" data-map-controls hidden>
+      <div class="area-regions" role="group" aria-label="Service area regions">
+        <button type="button" data-map-region="all" aria-pressed="true">All areas</button>
+        <button type="button" data-map-region="vt" aria-pressed="false">Vermont</button>
+        <button type="button" data-map-region="ny" aria-pressed="false">New York</button>
+        <button type="button" data-map-region="nh" aria-pressed="false">New Hampshire</button>
+      </div>
+      <div class="area-zoom" role="group" aria-label="Map zoom">
+        <button type="button" data-map-zoom="-1" aria-label="Zoom out" disabled>−</button>
+        <button type="button" data-map-zoom="1" aria-label="Zoom in">+</button>
+      </div>
+    </div>
+    <div class="area-viewport">{SERVICE_MAP}</div>
+    <figcaption>Approximate coverage. Choose a region for details, or zoom in and drag to explore.</figcaption>
+  </figure>
 </section>''', 'services.html')
 
 # ---------------------------------------------------------------- purpose
@@ -501,42 +518,56 @@ page('about.html', 'About · Painting With Purpose',
 </section>''', 'about.html')
 
 # ---------------------------------------------------------------- careers
-PERKS_NOW = ['$18 to $40 an hour', 'Weekly pay', 'Paid lunch, paid uniforms, and paid drives over 30 minutes to the job',
-             'Flexible scheduling and vacation', 'Room to grow into a lead role', 'Paid Christmas and Thanksgiving holidays']
-PERKS_6MO = ['One week of paid time off', 'Short and long term disability', '$25,000 life insurance policy']
-PERKS_LATER = ['Two weeks of paid time off after three years', 'Bonuses', 'Company vehicle and gas card, for some roles']
-FORMOK = '<p class="form-ok" role="status" hidden>Thanks. This demo form isn’t connected yet. On the live site it goes straight to the PWP inbox.</p>'
-page('careers.html', 'Careers · Painting With Purpose', 'Painter jobs in Vermont. $18 to $40 an hour, weekly pay, paid lunch and room to grow.',
-     f'''<section class="phead">
-  <p class="eyebrow">Careers</p>
-  <h1>Join our growing team of painters.</h1>
-  {wc('ladder')}
-  <p class="lede">Painting With Purpose is always looking for the right people to join our painting staff. Are you a hard worker and eager to learn? Do you have a passion for painting? Will you bring a supportive attitude to our team? If so, we’d love to hear from you.</p>
-  <div class="perks-wrap">
-    <div><p class="eyebrow">From day one</p><ul class="perks">{"".join(f"<li>{t}</li>" for t in PERKS_NOW)}</ul></div>
-    <div><p class="eyebrow">After six months</p><ul class="perks">{"".join(f"<li>{t}</li>" for t in PERKS_6MO)}</ul></div>
-    <div><p class="eyebrow">As you stay</p><ul class="perks">{"".join(f"<li>{t}</li>" for t in PERKS_LATER)}</ul></div>
+page('careers.html', 'Careers · Painting With Purpose', 'Get to know the Painting With Purpose crew in Vermont and introduce yourself to the team.',
+     f'''<figure class="careers-hero">
+  {img('assets/img/crew-three.jpg', 'Three Painting With Purpose crew members on a job with their ladders and drop cloths', eager=True)}
+</figure>
+<section class="careers-intro">
+  <div>
+    <p class="eyebrow">Careers</p>
+    <h1>Join our growing team of painters.</h1>
+    <a class="tlink" href="#apply">Introduce yourself ↓</a>
+  </div>
+  <div class="careers-voice">
+    <p class="eyebrow">A note from Zach</p>
+    <p class="big">I look for people I’d want to work next to.</p>
+    <p>Painting skill matters. So does how you show up. Come prepared, take care of the client’s space, and help the person working next to you. I’d rather hear where you want to get better than have you tell me you already know it all.</p>
+    <p class="careers-signature">Zach Dunn <span>Founder, Painting With Purpose</span></p>
   </div>
 </section>
-<figure class="page-photo">{img('assets/img/crew-three.jpg', 'Three Painting With Purpose painters on a job, with ladders and drop cloths', eager=True)}</figure>
-<section class="roles">
-  <ul><li><a href="#apply"><span class="t">Painter</span><span class="k">Full-time · Vermont</span><span class="go">Apply →</span></a></li></ul>
-  {f'<p class="indeed">We also post our openings on <a class="tlink" href="{INDEED}" target="_blank" rel="noopener">Indeed ↗</a></p>' if INDEED else ''}
+<section class="careers-work" aria-label="Working with us">
+  <article>
+    <p class="eyebrow">On the job</p>
+    <h2>Good work starts before you open the paint.</h2>
+    <p>We work in homes and commercial buildings across Vermont and nearby towns. We protect the space, do the prep right, and clean up before we leave. It’s work you can point to at the end of the day and be proud to put your name on.</p>
+  </article>
+  <article>
+    <p class="eyebrow">Room to grow</p>
+    <h2>Get better at the trade and earn more responsibility.</h2>
+    <p>I want people to learn different kinds of work and, when they’re ready, have a chance to run a job of their own. We pay weekly, provide uniforms, and have paid holidays. We’ll talk through pay, scheduling, and benefits for the role when we connect.</p>
+  </article>
 </section>
-<section class="form-sec" id="apply">
-  <h2>Join our growing team of painters and tradesmen and women.</h2>
-  <form class="form" data-form novalidate>
-    <label class="field"><span>Name</span><input name="name" autocomplete="name" required></label>
-    <label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel"></label>
-    <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
-    <label class="field"><span>Town you live in</span><input name="town" autocomplete="address-level2"></label>
-    <label class="field"><span>Role</span><select name="role"><option>Painter</option></select></label>
-    <label class="field"><span>Years of experience</span><select name="years"><option>Less than 1</option><option>1 to 2</option><option>3 to 5</option><option>6 to 10</option><option>More than 10</option></select></label>
-    <label class="field"><span>Experience</span><textarea name="exp" rows="3" placeholder="Where you’ve painted, for how long, and anything else we should know"></textarea></label>
-    <button class="btn submit" type="submit">Send application</button>
-    {FORMOK}
+<section class="form-sec careers-apply" id="apply">
+  <div>
+    <p class="eyebrow">Get in touch</p>
+    <h2>Tell me a little about yourself.</h2>
+    <p>Tell me what kind of work you’ve done and what you’d like to do next. You don’t need a cover letter to start the conversation.</p>
+    <p>You can also email <a class="tlink" href="mailto:{EMAIL}?subject=Painting%20With%20Purpose%20career%20inquiry">{EMAIL}</a> directly.</p>
+  </div>
+  <form class="form" data-form="career" data-email-to="{EMAIL}" action="mailto:{EMAIL}" method="post" enctype="text/plain" novalidate>
+    <label class="field"><span>Name</span><input name="name" autocomplete="name" maxlength="100" required></label>
+    <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="150" required></label>
+    <label class="field"><span>Phone (optional)</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40"></label>
+    <label class="field"><span>Town (optional)</span><input name="town" autocomplete="address-level2" maxlength="100"></label>
+    <label class="field"><span>Years of painting experience</span><select name="years"><option value="">Choose one (optional)</option><option>Less than 1</option><option>1 to 2</option><option>3 to 5</option><option>6 to 10</option><option>More than 10</option></select></label>
+    <label class="field"><span>Tell us about your experience</span><textarea name="exp" rows="4" maxlength="900" placeholder="The kind of work you’ve done and what you’d like to do next" required></textarea></label>
+    <div class="career-send">
+      <button class="btn submit" type="submit">Open application email</button>
+      <p class="consent">This opens a draft in your email app. Nothing is sent until you send it. You can attach a résumé there if you want.</p>
+    </div>
+    <p class="form-ok" role="status" hidden>Review and send the draft in your email app. If it didn’t open, <a class="tlink" data-career-draft href="mailto:{EMAIL}">try opening the draft again</a> or email us directly.</p>
   </form>
-</section>''', 'careers.html')
+</section>''', 'careers.html', og='assets/img/crew-three.jpg')
 
 # ---------------------------------------------------------------- contact: the porch again, as the invitation
 HEARD = ['Google', 'Instagram', 'Facebook', 'Front Porch Forum', 'A friend or neighbor', 'Seen us around', 'Other']
@@ -558,6 +589,7 @@ page('contact.html', 'Request a proposal · Painting With Purpose', f'Request yo
       <label class="field"><span>Tell us about your project</span><textarea name="msg" rows="3" placeholder="Rooms or surfaces, what you have in mind"></textarea></label>
       <label class="field"><span>Do you have any timing requirements?</span><input name="timing" placeholder="Optional"></label>
       <label class="field"><span>Where did you hear about us?</span><select name="heard"><option value="">Choose one</option>{"".join(f"<option>{h}</option>" for h in HEARD)}</select></label>
+      <label class="field" data-heard-other hidden><span>Please tell us where</span><input name="heard_other" maxlength="200" placeholder="For example, a local event" disabled></label>
       <div class="hp" aria-hidden="true"><label>Leave blank<input name="hp_fax2" tabindex="-1" autocomplete="nope"></label></div>
       <button class="btn submit" type="submit">Request a proposal</button>
       <p class="consent">By sending, you agree Painting With Purpose may call or text you about this request. Message and data rates may apply. Reply STOP to opt out.</p>

@@ -559,3 +559,39 @@ html:has(.job-dlg[open]) { overflow: hidden; }
 .ftr-bot a:hover { color: var(--navy); }
 
 .job-txt[hidden] { display: none; }
+
+/* Careers: lead with the people, then introduce the work and the application. */
+.careers-hero { background: var(--paper-2); }
+.careers-hero img { width: 100%; height: clamp(300px, 45vw, 650px); object-fit: cover; object-position: center 12%; }
+.careers-intro, .careers-work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 7vw, 120px); padding: clamp(44px, 8vw, 112px) var(--g); }
+.careers-intro h1 { max-width: 12ch; margin: 12px 0 20px; }
+.careers-voice { display: grid; align-content: start; gap: 16px; max-width: 60ch; }
+.careers-voice .big { font-size: clamp(30px, 3.5vw, 52px); }
+.careers-signature { padding-top: 8px; font-weight: 600; }
+.careers-signature span { display: block; color: var(--mute); font-weight: 400; font-size: 14px; }
+.careers-work { background: var(--paper-2); }
+.careers-work article { max-width: 60ch; }
+.careers-work h2 { font-size: clamp(32px, 3.8vw, 56px); margin: 12px 0 18px; }
+.careers-apply { padding-block: clamp(44px, 8vw, 112px); }
+.careers-apply h2 { margin: 10px 0 16px; }
+.careers-apply p + p { margin-top: 12px; }
+.career-send { display: grid; justify-items: start; gap: 6px; }
+.field[hidden] { display: none; }
+@media (max-width: 760px) {
+  .careers-hero img { height: auto; aspect-ratio: 4 / 3; object-position: 63% center; }
+  .careers-intro, .careers-work { grid-template-columns: 1fr; }
+}
+
+/* Keep the coverage map readable and operable on narrow screens. */
+.area-toolbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.area-toolbar[hidden] { display: none; }
+.area-regions, .area-zoom { display: flex; flex-wrap: wrap; gap: 5px; }
+.area-toolbar button { min-height: 44px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--navy); font: 500 13px var(--sans); cursor: pointer; }
+.area-toolbar button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.area-toolbar button:disabled { opacity: .5; cursor: default; }
+.area-zoom button { width: 44px; padding-inline: 0; font-size: 20px; }
+.area-viewport { overflow: hidden; background: var(--paper-2); }
+.area-viewport .sa-map { display: block; width: 100%; aspect-ratio: 760 / 755; user-select: none; }
+.area-viewport.is-zoomed { cursor: grab; touch-action: none; }
+.area-viewport.is-dragging { cursor: grabbing; }
+.area-fig figcaption { margin-top: 10px; color: #45413c; font-size: 13px; }

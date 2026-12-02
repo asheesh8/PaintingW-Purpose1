@@ -137,6 +137,81 @@
     openFromHash();
   }
 
+  /* Services: interactive view of the existing service-area map, without a third-party map load. */
+  var area = $('[data-service-map]');
+  if (area) {
+    var map = $('.sa-map', area), viewport = $('.area-viewport', area);
+    var controls = $('[data-map-controls]', area), coverage = $('#service-coverage');
+    var regions = $$('[data-map-region]', area);
+    var minus = $('[data-map-zoom="-1"]', area), plus = $('[data-map-zoom="1"]', area);
+    var start = [0, 0, 760, 755], box = start.slice(), drag;
+    var places = {
+      all: { box: start, copy: coverage.textContent },
+      vt: { box: [220, 32, 490, 690], copy: 'Vermont: We serve the entire state, from our office in Winooski.' },
+      ny: { box: [50, 55, 460, 670], copy: 'New York: We serve Clinton, Essex, Warren and Washington counties.' },
+      nh: { box: [315, 185, 445, 570], copy: 'New Hampshire: We serve Grafton, Sullivan and Cheshire counties.' }
+    };
+
+    function paintMap() {
+      box[0] = Math.min(Math.max(0, box[0]), start[2] - box[2]);
+      box[1] = Math.min(Math.max(0, box[1]), start[3] - box[3]);
+      map.setAttribute('viewBox', box.join(' '));
+      var zoomed = box[2] < start[2] || box[3] < start[3];
+      viewport.classList.toggle('is-zoomed', zoomed);
+      minus.disabled = !zoomed;
+      plus.disabled = box[2] <= 180 || box[3] <= 180;
+    }
+
+    regions.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var selected = button.dataset.mapRegion;
+        box = places[selected].box.slice();
+        coverage.textContent = places[selected].copy;
+        regions.forEach(function (b) { b.setAttribute('aria-pressed', String(b === button)); });
+        paintMap();
+      });
+    });
+
+    $$('[data-map-zoom]', area).forEach(function (button) {
+      button.addEventListener('click', function () {
+        var factor = button.dataset.mapZoom === '1' ? 0.76 : 1 / 0.76;
+        var w = Math.min(start[2], box[2] * factor), h = Math.min(start[3], box[3] * factor);
+        box = [box[0] + (box[2] - w) / 2, box[1] + (box[3] - h) / 2, w, h];
+        paintMap();
+      });
+    });
+
+    viewport.addEventListener('pointerdown', function (e) {
+      if (!viewport.classList.contains('is-zoomed') || e.button !== 0 || !e.isPrimary) return;
+      var matrix = map.getScreenCTM();
+      if (!matrix || !matrix.a || !matrix.d) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: box[0], top: box[1], sx: matrix.a, sy: matrix.d };
+      viewport.setPointerCapture(e.pointerId);
+      viewport.classList.add('is-dragging');
+    });
+    viewport.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      box[0] = drag.left - (e.clientX - drag.x) / drag.sx;
+      box[1] = drag.top - (e.clientY - drag.y) / drag.sy;
+      paintMap();
+    });
+    viewport.addEventListener('lostpointercapture', function () {
+      drag = null; viewport.classList.remove('is-dragging');
+    });
+    viewport.addEventListener('keydown', function (e) {
+      var shift = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!shift || !viewport.classList.contains('is-zoomed')) return;
+      e.preventDefault();
+      box[0] += shift[0] * box[2] / 10; box[1] += shift[1] * box[3] / 10;
+      paintMap();
+    });
+    viewport.tabIndex = 0;
+    viewport.setAttribute('role', 'group');
+    viewport.setAttribute('aria-label', 'Service area map. Use arrow keys to move after zooming.');
+    controls.hidden = false;
+    paintMap();
+  }
+
   /* where this visit came from, saved on the first page they land on (later pages only show this site as the referrer) */
   var leadSource = (function () {
     var q = new URLSearchParams(location.search), src = '';
@@ -150,9 +225,28 @@
     return src || 'direct';
   })();
 
-  /* forms: check required fields, then send (forms with data-endpoint) or just thank (the careers demo form) */
+  /* Validate forms, then send the estimate or prepare a career email draft. */
   var phoneOk = function (v) { var d = v.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return d.length === 10; };
   $$('[data-form]').forEach(function (form) {
+    var heard = form.elements.heard, other = form.elements.heard_other;
+    if (heard && other) {
+      var syncReferral = function () {
+        var show = heard.value === 'Other';
+        var field = other.closest('[data-heard-other]');
+        field.hidden = !show;
+        other.disabled = !show;
+        other.required = show;
+        if (!show) {
+          field.classList.remove('bad');
+          other.removeAttribute('aria-invalid');
+          var error = $('.err', field);
+          if (error) error.hidden = true;
+        }
+      };
+      heard.addEventListener('change', syncReferral);
+      window.addEventListener('pageshow', syncReferral);
+      syncReferral();
+    }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (form.dataset.sending) return;
@@ -179,11 +273,23 @@
       if (bad.length) { bad[0].focus(); return; }
       var s = $('.submit', form), err = $('.form-err', form);
       var done = function () { $('.form-ok', form).hidden = false; if (s) s.hidden = true; };
-      if (!form.dataset.endpoint) { done(); return; }
-
       var v = function (n) { var f = form.elements[n]; return f ? f.value.trim() : ''; };
+      if (form.dataset.emailTo) {
+        var details = [['Name', v('name')], ['Email', v('email')], ['Phone', v('phone')], ['Town', v('town')], ['Years of experience', v('years')]]
+          .filter(function (p) { return p[1]; }).map(function (p) { return p[0] + ': ' + p[1]; });
+        var draft = details.concat(['', 'About my experience:', v('exp')]).join('\r\n');
+        var draftLink = $('[data-career-draft]', form);
+        draftLink.href = 'mailto:' + form.dataset.emailTo +
+          '?subject=' + encodeURIComponent('Painting With Purpose career inquiry') + '&body=' + encodeURIComponent(draft);
+        $('.form-ok', form).hidden = false;
+        draftLink.click();
+        return;
+      }
+      if (!form.dataset.endpoint) return;
+
       /* the portal takes one free-text message, so address, timing and referral ride along at its top */
-      var extra = [['Address', v('address')], ['Timing', v('timing')], ['Heard about us', v('heard')]]
+      var referral = v('heard') === 'Other' ? 'Other: ' + v('heard_other') : v('heard');
+      var extra = [['Address', v('address')], ['Timing', v('timing')], ['Heard about us', referral]]
         .filter(function (p) { return p[1]; }).map(function (p) { return p[0] + ': ' + p[1]; });
       var body = {
         org: form.dataset.org, name: v('name'), email: v('email'), phone: v('phone'), service: v('service'),
