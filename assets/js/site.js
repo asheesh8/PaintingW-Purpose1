@@ -126,6 +126,19 @@
     dlg.addEventListener('close', function () { if (opener) opener.focus(); });
   }
 
+  /* where this visit came from, saved on the first page they land on (later pages only show this site as the referrer) */
+  var leadSource = (function () {
+    var q = new URLSearchParams(location.search), src = '';
+    if (q.get('utm_source')) src = [q.get('utm_source'), q.get('utm_medium'), q.get('utm_campaign')].filter(Boolean).join(' / ');
+    else if (document.referrer) { try { var r = new URL(document.referrer); if (r.origin !== location.origin) src = r.hostname; } catch (e) {} }
+    try {
+      var saved = sessionStorage.getItem('lead_src');
+      if (saved && !src) return saved;
+      if (src || !saved) sessionStorage.setItem('lead_src', src || 'direct');
+    } catch (e) {}
+    return src || 'direct';
+  })();
+
   /* forms: check required fields, then send (forms with data-endpoint) or just thank (the careers demo form) */
   var phoneOk = function (v) { var d = v.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return d.length === 10; };
   $$('[data-form]').forEach(function (form) {
@@ -189,7 +202,8 @@ document.querySelectorAll('[data-detail-lens]').forEach(function (photo) {
   var image = photo.querySelector('img');
   var mouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var hint = photo.querySelector('.painting-invite');
-  if (hint && !mouse) hint.textContent = 'Press and hold to see the finish up close.';
+  var projectLink = photo.querySelector('.painting-project-link');
+  if (hint && !mouse) hint.textContent = 'Tap to open the project, or press and hold for a close-up.';
   /* the lens shows the largest file in the srcset, so the close-up stays sharp */
   var full = (image.getAttribute('srcset') || '').split(',').map(function (c) {
     var p = c.trim().split(/\s+/);
@@ -334,6 +348,7 @@ document.querySelectorAll('[data-detail-lens]').forEach(function (photo) {
     }, 220);
   }, { passive: true });
   photo.addEventListener('touchmove', function (e) {
+    if (e.touches.length !== 1) { release(); return; }
     var t = e.touches[0];
     if (holding) {
       e.preventDefault();
@@ -341,10 +356,22 @@ document.querySelectorAll('[data-detail-lens]').forEach(function (photo) {
       scheduleRender();
     } else if (start && Math.hypot(t.clientX - start.x, t.clientY - start.y) > 10) {
       clearTimeout(hold);
+      start = null;
     }
   }, { passive: false });
   function release() { clearTimeout(hold); holding = false; start = null; hide(); }
-  photo.addEventListener('touchend', release);
+  photo.addEventListener('touchend', function (e) {
+    var end = e.changedTouches[0];
+    var open = projectLink && start && !holding && end && !e.touches.length &&
+      Math.hypot(end.clientX - start.x, end.clientY - start.y) <= 10;
+    var wasHolding = holding;
+    release();
+    // Leave normal swipe/scroll and the native project link alone.
+    if (open || wasHolding) {
+      if (e.cancelable) e.preventDefault();
+      if (open) projectLink.click();
+    }
+  }, { passive: false });
   photo.addEventListener('touchcancel', release);
   photo.addEventListener('contextmenu', function (e) { if (holding) e.preventDefault(); });
   window.addEventListener('scroll', function () { if (!holding) hide(); }, { passive: true });

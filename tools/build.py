@@ -28,7 +28,7 @@ IG, FB = 'https://www.instagram.com/paintingwithpurposevt/', 'https://www.facebo
 LINKEDIN, FPF, INDEED = '', '', ''
 SOCIALS = [(n, u) for n, u in (('Instagram', IG), ('Facebook', FB), ('LinkedIn', LINKEDIN), ('Front Porch Forum', FPF)) if u]
 
-MENU = [('index.html', 'Home'), ('work.html', 'Work'), ('transformations.html', 'Portfolio'), ('services.html', 'Services'),
+MENU = [('index.html', 'Home'), ('work.html', 'Work'), ('services.html', 'Services'),
         ('about.html', 'About'), ('purpose.html', 'Purpose'), ('careers.html', 'Careers'), ('contact.html', 'Contact')]
 ORDER = ['project-sigma-phi-house.html', 'project-queen-anne-victorian.html', 'project-library.html',
          'project-built-ins-and-porch.html', 'project-lake-cottage.html', 'project-red-shingle-colonial.html',
@@ -142,7 +142,7 @@ def page(fn, title, desc, body, current=None, og='assets/og.jpg', over=False):
 <footer class="ftr">
   <div class="ftr-brand"><a class="ftr-logo" href="index.html"><img src="assets/logo-navy-360.png" alt="Painting With Purpose" width="360" height="232" loading="lazy"></a><p>A painting company born in Vermont, for Vermonters.</p><p class="mute">Serving {AREA}.</p>{wc("mountains")}{RANKED}</div>
   <ul class="ftr-links"><li><a href="tel:{TEL}">802-PAINTER</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li class="mute">{ADDRESS}</li>{"".join(f'<li class="mute">{d} · {h}</li>' for d, h in HOURS)}</ul>
-  <ul class="ftr-links"><li><a href="work.html">Work</a></li><li><a href="transformations.html">Portfolio</a></li><li><a href="services.html">Services</a></li><li><a href="about.html">About</a></li><li><a href="purpose.html">Purpose</a></li><li><a href="careers.html">Careers</a></li><li><a href="contact.html">Contact</a></li></ul>
+  <ul class="ftr-links"><li><a href="work.html">Work</a></li><li><a href="services.html">Services</a></li><li><a href="about.html">About</a></li><li><a href="purpose.html">Purpose</a></li><li><a href="careers.html">Careers</a></li><li><a href="contact.html">Contact</a></li></ul>
   <ul class="ftr-social" aria-label="Follow us">{"".join(f'<li><a href="{u}" target="_blank" rel="noopener">{n}</a></li>' for n, u in SOCIALS)}</ul>
   <p class="ftr-bot"><span>© 2026 Painting With Purpose LLC</span><span>Part of every job goes to CVOEO.</span><span>Site by ArkiTech Solutions</span></p>
 </footer>
@@ -183,9 +183,9 @@ INTERIOR_SCOPE = [('Protection & setup', ['Material and equipment procurement', 
 EXTERIOR_SCOPE = [('Protection & setup', ['Material and equipment procurement', 'RRP lead-safe practices and documentation', 'Ground, driveway and roof protection',
                                           'Masking', 'Liquid masking', 'Containment building']),
                   ('Repairs & surface prep', ['Rot repair', 'Epoxy repair', 'Carpentry improvements', 'Scraping', 'Sanding', 'Dusting', 'Caulking', 'Wood filling',
-                                              'Moisture content testing', 'Glazing', 'Painting', 'Pressure washing', 'Window washing', 'Block filling']),
+                                              'Moisture content testing', 'Glazing', 'Painting', 'Pressure washing', 'Window washing', 'Soft washing', 'Block filling']),
                   ('Primers & finishes', ['Encapsulation', 'Oil priming', 'Standard priming', 'Spot priming', 'Demasking', 'Staining']),
-                  ('Finishing touches', ['Soft washing', 'Touch-up painting', 'Job site organization and cleanup'])]
+                  ('Finishing touches', ['Touch-up painting', 'Job site organization and cleanup'])]
 # (project, eyebrow, heading, image, alt, hover hint, link text, magnifier)
 PAINTING_PHOTOS = [('project-library.html', '01 · Ilsley Library', 'Interior', 'assets/img/pwp-0856.jpg',
                     'Bright white walls and timber shelving in the Ilsley Library stacks', 'Hover to see the finish up close.', 'See the Ilsley Library project', True),
@@ -250,8 +250,7 @@ REVIEWS = [('The BEST experience we’ve ever had with painters: they were commu
 
 CERTS = [('Certified', ['EPA RRP Certified Firm', 'OSHA 10 compliant', 'Registered Vermont contractor', 'Respirator fit testing',
                         'Google certified']),
-         ('Insured and in good standing', ['Commercial general liability and workmanship policy', 'Workers’ compensation policy', 'Umbrella policy',
-                                           'Commercial and non-owned auto policy', 'In good standing with the Vermont Secretary of State',
+         ('Insured and in good standing', ['Fully insured', 'In good standing with the Vermont Secretary of State',
                                            'D-U-N-S Number (Dun &amp; Bradstreet)', 'EMR rating of 0.91 (FY26)',
                                            '100% commercial contractor pre-qualification record']),
          ('Recognized', ['Meyers Cup grand prize champions, 2024', 'UVM business pitch competition grand prize winners, 2023',
@@ -282,6 +281,7 @@ page('index.html', 'Painting With Purpose · A painting company born in Vermont,
   <div class="intro-txt">
     <p class="lede">Painting With Purpose is a professional painting and staining company serving the entire state of Vermont, eastern New York and western New Hampshire. We are award-winning for our precise work and our commitment to enriching Vermont communities through charitable causes that matter to Vermonters.</p>
     <a class="ranked" href="https://www.contractorsranked.com/painters/essex-junction-vt" target="_blank" rel="noopener"><span>Ranked #1 for painters in Chittenden County</span><img src="https://www.contractorsranked.com/badges/contractors-ranked-listed.svg" alt="ContractorsRanked" width="240" height="80" loading="lazy"></a>
+    <a class="bbb-badge" href="https://www.bbb.org/us/vt/winooski/profile/residential-painter/painting-with-purpose-llc-0021-570442#sealclick" target="_blank" rel="noopener nofollow" aria-label="Verify Painting With Purpose BBB accreditation (opens in a new tab)"><img src="https://seal-boston.bbb.org/seals/blue-seal-200-42-bbb-570442.png" alt="BBB Accredited Business" width="200" height="42"></a>
   </div>
   {wc('leaves')}
 </section>
@@ -367,15 +367,6 @@ rows = ''.join(
     f'<img class="prow-img" src="{peek_src(fn)}" alt="" loading="lazy" decoding="async"{POSATTR(fn)}>'
     f'<span class="n">{i:02d}</span><span class="t">{P[fn]["title"]}</span><span class="k">{P[fn]["kind"].split(" · ")[-1]}</span><span class="l">{P[fn]["loc"]}</span></a></li>'
     for i, fn in enumerate(ORDER, 1))
-page('work.html', 'Work · Painting With Purpose', 'Homes, halls and storefronts painted by Painting With Purpose across Greater Burlington.',
-     f'''<section class="phead">
-  <p class="eyebrow">Work</p>
-  <h1>Homes, halls and storefronts.</h1>
-  {wc('brush')}
-</section>
-<section class="pindex"><ul>{rows}</ul></section>
-<div class="peek" aria-hidden="true"><img alt=""><div class="peek-pal"></div></div>''', 'work.html')
-
 # ---------------------------------------------------------------- project pages: one photograph, then words
 def story(d):
     """The story behind the job, from the client: add a "story" list of paragraphs to the project in tools/projects.json."""
@@ -654,17 +645,39 @@ def job_sheet(key):
   </article>'''
 
 
-page('transformations.html', 'Portfolio · Painting With Purpose', 'A collage of Painting With Purpose jobs across Vermont, from fraternity houses and libraries to porches and kitchens.',
+page('work.html', 'Work · Painting With Purpose', 'Homes, halls and storefronts painted by Painting With Purpose across Greater Burlington.',
      f'''<section class="phead">
-  <p class="eyebrow">Portfolio</p>
-  <h1>Work we sign our name to.</h1>
-  <p class="lede">The bigger the job, the bigger the frame. Open any photo for the story, the scope and the prep behind it.</p>
+  <p class="eyebrow">Work</p>
+  <h1>Homes, halls and storefronts.</h1>
+  <p class="lede">Explore a featured project or <a class="tlink" href="#project-gallery">jump to the project gallery</a>.</p>
+  {wc('brush')}
 </section>
-<section class="collage" aria-label="Portfolio"><ul>{"".join(tile(k, z) for k, z in COLLAGE)}</ul></section>
+<section class="pindex" aria-label="Featured projects"><ul>{rows}</ul></section>
+<div class="peek" aria-hidden="true"><img alt=""><div class="peek-pal"></div></div>
+<section class="collage" id="project-gallery" aria-labelledby="gallery-title">
+  <h2 id="gallery-title">Project gallery and transformations.</h2>
+  <p class="lede">Open any photo to take a closer look at the job.</p>
+  <ul>{"".join(tile(k, z) for k, z in COLLAGE)}</ul>
+</section>
 <dialog class="job-dlg" aria-label="Job details">
   <button class="job-x" type="button" data-close>Close</button>
   {"".join(job_sheet(k) for k, _ in COLLAGE)}
-</dialog>''', 'transformations.html')
+</dialog>''', 'work.html')
+
+with open('transformations.html', 'w', encoding='utf-8') as legacy:
+    legacy.write(f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="0; url=work.html#project-gallery">
+<link rel="canonical" href="{SITE}/work.html">
+<title>Portfolio moved · Painting With Purpose</title>
+</head>
+<body><p>The Portfolio is now part of <a href="work.html#project-gallery">Work</a>.</p></body>
+</html>
+""")
+
 # ---------------------------------------------------------------- 404 (Vercel serves 404.html for missing paths)
 page('404.html', 'Page not found · Painting With Purpose', 'This page could not be found.',
      '''<section class="phead nf">
