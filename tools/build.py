@@ -71,10 +71,16 @@ def wc(name):
     return f'<img class="wc wc-{name}" src="assets/wc/{name}.webp" alt="" aria-hidden="true" width="{w}" height="{h}" loading="lazy" decoding="async">'
 
 
+PORCH_PHOTO = 'assets/hero/porch-tall-retouched.jpg'
+PORCH_ALT = 'A freshly painted covered porch'
+
+
 def hero_media(name, alt, eager=False, tall_only=False, clip=True):
     """One of the four hero photographs: a wide still with a tall crop for phones, plus its silent clip when it exists
-    (each clip is used once on the site: Sigma on home, Victorian and Library in their gallery stories, Porch on contact)."""
+    (Sigma on Home, Victorian and Library in their gallery stories; the retouched porch stays still)."""
     wide, tall = f'assets/hero/{name}-wide.jpg', f'assets/hero/{name}-tall.jpg'
+    if name == 'porch':
+        tall = PORCH_PHOTO
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
     if tall_only or not os.path.exists(wide):
         pic = f'<img src="{tall}" alt="{alt}" {load} decoding="async">'
@@ -103,6 +109,12 @@ RANKED = ('<a class="ftr-ranked" href="https://www.contractorsranked.com/painter
 
 
 def page(fn, title, desc, body, current=None, og='assets/og.jpg', over=False):
+    og_details = ''
+    if og == PORCH_PHOTO:
+        og_details = (f'<meta property="og:image:alt" content="{PORCH_ALT}">\n'
+                      '<meta property="og:image:type" content="image/jpeg">\n'
+                      '<meta property="og:image:width" content="1080">\n'
+                      '<meta property="og:image:height" content="1920">\n')
     menu = ''.join(f'<li><a href="{h}"{cur(h, current)}>{html.escape(t)}</a></li>' for h, t in MENU)
     doc = f'''<!doctype html>
 <html lang="en">
@@ -115,7 +127,7 @@ def page(fn, title, desc, body, current=None, og='assets/og.jpg', over=False):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:image" content="{SITE}/{og}">
-<meta property="og:url" content="{SITE}/{fn}">
+{og_details}<meta property="og:url" content="{SITE}/{fn}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Painting With Purpose">
 <meta name="twitter:card" content="summary_large_image">
@@ -626,7 +638,7 @@ HEARD = ['Google', 'Instagram', 'Facebook', 'Front Porch Forum', 'A friend or ne
 MAP_EMBED = 'https://maps.google.com/maps?q=133+Elm+Street,+Winooski,+VT+05404&t=k&z=18&output=embed'
 page('contact.html', 'Request a proposal · Painting With Purpose', f'Request your free consultation today. Call 802-PAINTER or send us your project. Serving {AREA}.',
      f'''<section class="contact">
-  <figure class="contact-media">{hero_media('porch', 'A freshly painted covered porch', eager=True, tall_only=True)}</figure>
+  <figure class="contact-media">{hero_media('porch', PORCH_ALT, eager=True, tall_only=True, clip=False)}</figure>
   <div class="contact-txt">
     <p class="eyebrow">Contact us</p>
     <h1 id="proposal">Request a proposal.</h1>
@@ -658,7 +670,7 @@ page('contact.html', 'Request a proposal · Painting With Purpose', f'Request yo
     <p class="visit-social">{" · ".join(f'<a class="tlink" href="{u}" target="_blank" rel="noopener">{n}</a>' for n, u in SOCIALS)}</p>
   </div>
   <div class="visit-map"><iframe src="{MAP_EMBED}" title="Satellite view of the Painting With Purpose office at 133 Elm Street, Winooski" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
-</section>''', 'contact.html', og='assets/hero/porch-tall.jpg')
+</section>''', 'contact.html', og=PORCH_PHOTO)
 
 
 # ---------------------------------------------------------------- portfolio: one deep collage, the bigger the job the bigger the frame
