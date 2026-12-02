@@ -489,29 +489,47 @@ STORY = [('2021', 'How it started', [
   ('Today', 'A wider purpose', [
     'In early 2026, Josh sold his share of the company to Zach, and has since started his own painting business in Colchester, Serenity Painting.',
     'The mission has grown with the company. Every team member is treated with dignity and earns a living wage, and 1% of every base painting contract goes to a charitable cause chosen by the client.'])]
-ABOUT_PHOTOS = {'2021': ('assets/img/pwp-0631-painter.jpg', 'A Painting With Purpose painter on a ladder at a red shingle colonial'),
-                '2024': ('assets/img/crew-three.jpg', 'Three Painting With Purpose painters on a job, with ladders and drop cloths')}
+ABOUT_PHOTOS = {
+    '2021': ('assets/img/pwp-0631-painter.jpg', 'A Painting With Purpose painter on a ladder at a red shingle colonial'),
+    '2022': ('assets/img/pwp-1094.jpg', 'Slate-painted built-in shelving framed by a white interior'),
+    '2023': ('assets/img/pwp-0179.jpg', 'Painted exterior details of Sigma Phi House in Burlington'),
+    '2024': ('assets/img/crew-three.jpg', 'Three Painting With Purpose painters on a job, with ladders and drop cloths'),
+    'Today': ('assets/img/pwp-0995.jpg', 'Light-filled library atrium with fresh white walls and timber ceilings'),
+}
+
+
+def about_tab(year):
+    key = year.lower()
+    return f'<button id="timeline-{key}" type="button" role="tab" aria-controls="chapter-{key}" aria-selected="false" tabindex="-1">{year}</button>'
 
 
 def chapter(year, h, paras):
-    ph = ABOUT_PHOTOS.get(year)
-    fig = f'<figure class="ab-photo">{img(ph[0], ph[1], sizes="(max-width: 760px) 100vw, 40vw")}</figure>' if ph else ''
-    return f'''<section class="ab-ch{" has-photo" if ph else ""}">
-  <div class="ab-yr"><p class="eyebrow">{year}</p><h2>{h}</h2></div>
-  <div class="ab-txt">{"".join(f"<p>{t}</p>" for t in paras)}</div>
-  {fig}
+    key = year.lower()
+    src, alt = ABOUT_PHOTOS[year]
+    return f'''<section class="ab-ch" id="chapter-{key}" data-timeline-panel>
+  <div class="ab-words">
+    <div class="ab-yr"><p class="eyebrow">{year}</p><h3>{h}</h3></div>
+    <div class="ab-txt">{"".join(f"<p>{t}</p>" for t in paras)}</div>
+  </div>
+  <figure class="ab-photo">{img(src, alt, sizes="(max-width: 760px) 100vw, 40vw")}</figure>
 </section>'''
 
 
 page('about.html', 'About · Painting With Purpose',
      'Founded in 2022 by Zach Dunn and Josh Malek, winners of the first Meyers Cup, working from Winooski. 1% of every base contract goes to a cause the client chooses.',
-     f'''<section class="phead">
+     f'''<figure class="about-hero">
+  {img('assets/img/pwp-1247.jpg', 'The Painting With Purpose booth at a street fair in a Vermont town', eager=True)}
+</figure>
+<section class="phead about-intro">
   <p class="eyebrow">About us</p>
   <h1>A sign-up sheet, a cold walk, and a friendship on a paint crew.</h1>
   <p class="lede">Zach Dunn and Josh Malek founded Painting With Purpose in February 2022 to do careful painting work and give back to Vermont communities. Since then the company has completed well over 100 jobs, won the inaugural Joy and Jerry Meyers Cup, and works from its own shop in Winooski.</p>
 </section>
-<figure class="page-photo">{img('assets/img/pwp-1247.jpg', 'The Painting With Purpose booth at a street fair in a Vermont town', eager=True)}</figure>
-{chr(10).join(chapter(*c) for c in STORY)}
+<section class="about-timeline" aria-labelledby="about-timeline-title" data-about-timeline>
+  <h2 id="about-timeline-title">Our story, year by year.</h2>
+  <div class="about-years" role="tablist" aria-label="Years in our story" hidden>{"".join(about_tab(year) for year, _, _ in STORY)}</div>
+  {chr(10).join(chapter(*c) for c in STORY)}
+</section>
 <section class="ab-end">
   <p class="big">When you hire Painting With Purpose, you can expect careful work, clear communication, and the knowledge that part of what you pay goes back into the community we all share.</p>
   <p class="invite-links"><a class="tlink" href="contact.html">Request a free consultation</a><a href="tel:{TEL}">802-PAINTER</a></p>

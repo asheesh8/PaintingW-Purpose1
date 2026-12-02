@@ -137,6 +137,46 @@
     openFromHash();
   }
 
+  /* About: one chapter at a time, with a keyboard and touch-friendly timeline. */
+  var about = $('[data-about-timeline]');
+  if (about) {
+    var years = $('[role="tablist"]', about), yearTabs = $$('[role="tab"]', years);
+    var chapters = $$('[data-timeline-panel]', about), hoverTimer;
+    function showChapter(index, focus) {
+      clearTimeout(hoverTimer);
+      yearTabs.forEach(function (tab, i) {
+        tab.setAttribute('aria-selected', String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+        chapters[i].hidden = i !== index;
+      });
+      if (focus) yearTabs[index].focus({ preventScroll: true });
+    }
+    yearTabs.forEach(function (tab, i) {
+      chapters[i].setAttribute('role', 'tabpanel');
+      chapters[i].setAttribute('aria-labelledby', tab.id);
+      chapters[i].tabIndex = 0;
+      tab.addEventListener('click', function () { showChapter(i, false); });
+      tab.addEventListener('pointerenter', function (e) {
+        if (e.pointerType === 'mouse') hoverTimer = setTimeout(function () {
+          if (!chapters.some(function (panel) { return panel.contains(document.activeElement); })) showChapter(i, false);
+        }, 140);
+      });
+      tab.addEventListener('pointerleave', function () { clearTimeout(hoverTimer); });
+      tab.addEventListener('keydown', function (e) {
+        var next, count = yearTabs.length;
+        if (e.key === 'ArrowRight') next = (i + 1) % count;
+        else if (e.key === 'ArrowLeft') next = (i + count - 1) % count;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = count - 1;
+        else return;
+        e.preventDefault();
+        showChapter(next, true);
+      });
+    });
+    showChapter(0, false);
+    years.hidden = false;
+  }
+
   /* Services: interactive view of the existing service-area map, without a third-party map load. */
   var area = $('[data-service-map]');
   if (area) {
