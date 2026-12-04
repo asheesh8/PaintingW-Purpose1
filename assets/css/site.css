@@ -276,7 +276,7 @@ body.menu-open { overflow: hidden; }
 /* services */
 .svc { padding: 0 var(--g); }
 .svc-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(48px, 6vw, 88px) clamp(18px, 2.4vw, 32px); align-items: start; }
-.svc-card { grid-column: span 2; display: grid; gap: 10px; align-content: start; }
+.svc-card { grid-column: span 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; scroll-margin-top: calc(var(--hdr) + 12px); }
 .svc-card:nth-child(-n+2) { grid-column: span 3; }
 .svc-card figure { margin-bottom: 10px; overflow: hidden; background: var(--paper-2); }
 .svc-card figure img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 1s var(--ease); }
@@ -551,8 +551,6 @@ html:has(.job-dlg[open]) { overflow: hidden; }
   .invite-txt { padding: 40px var(--g) 56px; }
   .contact-media { height: 46svh; }
   .form-sec { grid-template-columns: 1fr; }
-  .svc li { grid-template-columns: 36px minmax(0, 1fr); }
-  .svc li p { grid-column: 2; }
   .roles a { grid-template-columns: minmax(0, 1fr) auto; }
   .roles .k { display: none; }
   .steps ol, .ftr { grid-template-columns: 1fr; }

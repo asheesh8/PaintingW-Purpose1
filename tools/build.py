@@ -1,7 +1,7 @@
 """Builds the static pages for Demo 1.
 
 Minimal and photo-led: four hero photographs carry the whole site (Sigma Phi,
-the Queen Anne Victorian, the library, the porch), with type and white space
+the McKenzie House, the library, the porch), with type and white space
 doing the rest. Run from the repo root:  python3 tools/build.py
 
 Page copy lives in this file; project facts live in tools/projects.json and
@@ -72,7 +72,7 @@ def wc(name):
 
 
 PORCH_PHOTO = 'assets/hero/porch-tall-retouched.jpg'
-PORCH_ALT = 'A freshly painted covered porch'
+PORCH_ALT = 'A freshly painted covered porch at a Charlotte residence'
 
 
 def hero_media(name, alt, eager=False, tall_only=False, clip=True):
@@ -200,8 +200,8 @@ EXTERIOR_SCOPE = [('Protection & setup', ['Material and equipment procurement', 
                   ('Primers & finishes', ['Encapsulation', 'Oil priming', 'Standard priming', 'Spot priming', 'Demasking', 'Staining']),
                   ('Finishing touches', ['Touch-up painting', 'Job site organization and cleanup'])]
 # (project, eyebrow, heading, image, alt, hover hint, link text, magnifier)
-PAINTING_PHOTOS = [('project-library.html', '01 · Ilsley Library', 'Interior', 'assets/img/pwp-0856.jpg',
-                    'Bright white walls and timber shelving in the Ilsley Library stacks', 'Hover to see the finish up close.', 'See the Ilsley Library project', True),
+PAINTING_PHOTOS = [('project-library.html', '01 · Ilsley Public Library', 'Interior', 'assets/img/pwp-0856.jpg',
+                    'Bright white walls and timber shelving in the Ilsley Public Library stacks', 'Hover to see the finish up close.', 'See the Ilsley Public Library project', True),
                    ('project-dealership.html', '02 · Dealership', 'Exterior', 'assets/img/pwp-1335.jpg',
                     'An auto dealership entrance under a freshly painted red and white canopy', 'Hover to see the finish up close.', 'See the dealership project', True)]
 PAINTING_CARDS = [('Interior services', 'Fresh paint for walls and ceilings, refinished cabinets and built-ins, and stained woodwork. We protect floors and furniture and repair drywall and plaster before painting as needed.', INTERIOR_SCOPE),
@@ -339,8 +339,8 @@ page('index.html', 'Painting With Purpose · A painting company born in Vermont,
 
 <section class="reveal" data-dark>
   <div class="reveal-pin">
-    <figure class="reveal-fig">{hero_media('victorian', 'A restored Queen Anne Victorian with layered white porches', clip=False)}</figure>
-    <div class="reveal-beat">{where('project-queen-anne-victorian.html', 'Burlington, Vermont', 'Full exterior restoration')}</div>
+    <figure class="reveal-fig">{hero_media('victorian', 'McKenzie House with layered white porches', clip=False)}</figure>
+    <div class="reveal-beat">{where('project-queen-anne-victorian.html', 'Burlington, Vermont', 'Commercial exterior')}</div>
   </div>
 </section>
 
@@ -385,9 +385,9 @@ page('index.html', 'Painting With Purpose · A painting company born in Vermont,
 </section>
 
 <section class="invite">
-  <figure class="invite-media" id="porch-detail" data-dark data-detail-lens>{hero_media('porch', 'A freshly painted covered porch with a diamond pattern in the floor', tall_only=True, clip=False)}</figure>
+  <figure class="invite-media" id="porch-detail" data-dark data-detail-lens>{hero_media('porch', PORCH_ALT, tall_only=True, clip=False)}</figure>
   <div class="invite-txt">
-    <p class="invite-beat"><a href="{project_link('project-built-ins-and-porch.html')}">Museum renovation · Middlebury</a></p>
+    <p class="invite-beat">Residential porch · Charlotte</p>
     <h2>{CTA}.</h2>
     <p>Careful prep, a clean site at the end of every day, and a written proposal for your project.</p>
     <p class="invite-links"><a class="tlink" href="contact.html">Request a proposal</a><a href="tel:{TEL}">802-PAINTER</a></p>
@@ -423,7 +423,7 @@ for fn in ORDER:
 # ---------------------------------------------------------------- services: words only
 # (anchor, name, line under it, photo, alt, what "Learn more" opens: a checklist or a sentence)
 SV = [('residential', 'Residential painting', 'We’ll restore the beauty of your home and protect it for many years to come.',
-       'assets/img/pwp-0058.jpg', 'A restored Queen Anne Victorian with white porches', ('Interior painting &amp; staining', RESIDENTIAL_LIST)),
+       'assets/img/pwp-0695.jpg', 'The blue exterior and white trim of Lake Cottage', ('Interior painting &amp; staining', RESIDENTIAL_LIST)),
       ('commercial', 'Commercial painting', 'High quality painting for the interior and exterior of your commercial property.',
        'assets/img/pwp-0995.jpg', 'A library atrium with timber ceilings and fresh white walls', ('Exterior painting &amp; staining', COMMERCIAL_LIST)),
       ('staining', 'Staining & maintenance', 'Let our team give new life to your deck, porch, or veranda.',
@@ -532,7 +532,7 @@ STORY = [
         'We give 1% of each base painting contract to a charitable cause our client chooses. The causes can change from one job to the next. The point is to help where it matters to the people we’re working with.']),
 ]
 ABOUT_PHOTOS = {
-    '2021': ('assets/img/pwp-0631-painter.jpg', 'A Painting With Purpose painter on a ladder at a red shingle colonial'),
+    '2021': ('assets/img/pwp-0631-painter.jpg', 'A Painting With Purpose painter on a ladder at the New England Gable project'),
     '2022': ('assets/img/pwp-1094.jpg', 'Slate-painted built-in shelving framed by a white interior'),
     '2023': ('assets/img/pwp-0179.jpg', 'Painted exterior details of Sigma Phi House in Burlington'),
     '2024': ('assets/img/crew-three.jpg', 'Three Painting With Purpose painters on a job, with ladders and drop cloths'),

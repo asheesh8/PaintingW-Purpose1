@@ -9,16 +9,16 @@ The big white logo (`assets/logo-hero.webp`, AI-upscaled from the 360px logo, th
 | Slot | Photo | Motion |
 | --- | --- | --- |
 | `sigma` | Sigma Phi House (DSC_0179) | home hero, slow dolly-in |
-| `victorian` | Queen Anne Victorian (DSC_0058) | small inset that opens to full screen as you scroll |
+| `victorian` | McKenzie House (DSC_0058) | small inset that opens to full screen as you scroll |
 | `library` | Library interior (DSC_0995) | sticky split beside Interiors / Commercial / Historic |
-| `porch` | Built-ins & porch (DSC_1371) | closing "Start a project" screen and the contact page |
+| `porch` | Charlotte residential porch (retouched photo) | closing "Start a project" screen and the contact page |
 
 Stills live in `assets/hero/{slot}-wide.jpg` (2560×1440) and `{slot}-tall.jpg` (1080×1920, used when the screen is taller than 4:5).
 
 ### Hero clips (silent, one per page)
 Each clip is used once, so no page carries more than one video:
 - `sigma.mp4` plays behind the home hero (the other three home screens stay photographs)
-- `victorian.mp4` heads the Queen Anne Victorian project page
+- `victorian.mp4` plays in the McKenzie House gallery story
 - `library.mp4` heads the Library project page
 - `porch-tall.mp4` sits beside the contact form
 
