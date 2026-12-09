@@ -1,11 +1,14 @@
 // Estimate form handler.
 // Each real lead goes two places at once:
-//   1. the ArkiTech client portal (portal-lead), so it shows up in the CRM for us and in Zach's portal login
+//   1. the ArkiTech CRM at arkitech.dev (workspace painting-with-purpose), so we and Zach see it in the portal.
+//      While the old command center is being retired, it also still goes to the old portal-lead function.
 //   2. an email straight from Resend (from @pwpvt.com) to the Painting With Purpose inbox
 // Spam is dropped quietly before either: a hidden honeypot field, a minimum fill time,
 // a per-IP rate limit, and a few content checks.
 
-const PORTAL_URL = process.env.PORTAL_LEAD_URL || 'https://bnmntlqjoiqrskjkfzsv.supabase.co/functions/v1/portal-lead';
+const PORTAL_URL = process.env.PORTAL_LEAD_URL === 'off' ? '' : (process.env.PORTAL_LEAD_URL || 'https://bnmntlqjoiqrskjkfzsv.supabase.co/functions/v1/portal-lead');
+const CRM_URL = process.env.CRM_INTAKE_URL || 'https://www.arkitech.dev/api/public/intake/painting-with-purpose';
+const CRM_KEY = process.env.CRM_INTAKE_KEY || '';
 const LEAD_TO = (process.env.LEAD_TO || 'marketing@pwpvt.com').split(',').map((s) => s.trim()).filter(Boolean);
 const LEAD_FROM = process.env.LEAD_FROM || 'Painting With Purpose Website <leads@pwpvt.com>';
 const MIN_FILL_MS = 3000;
@@ -105,7 +108,19 @@ async function sendEmail(lead) {
   return { ok: r.ok, error: r.ok ? null : `resend ${r.status} ${await r.text().catch(() => '')}` };
 }
 
+async function sendCrm(lead, message) {
+  if (!CRM_KEY) return { ok: false, skipped: true, error: 'CRM_INTAKE_KEY not set' };
+  const r = await fetch(CRM_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-intake-key': CRM_KEY },
+    body: JSON.stringify({ name: lead.name, email: lead.email, phone: lead.phone, message, source: 'website' }),
+  });
+  const j = await r.json().catch(() => ({}));
+  return { ok: r.ok && j.ok !== false, error: r.ok ? j.error : `crm ${r.status} ${j.error || ''}` };
+}
+
 async function sendPortal(body) {
+  if (!PORTAL_URL) return { ok: false, skipped: true };
   const r = await fetch(PORTAL_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
   return { ok: r.ok && j.ok !== false, error: r.ok ? j.error : `portal ${r.status}` };
@@ -138,13 +153,22 @@ module.exports = async function handler(req, res) {
     source: b.source, consent_text: clip(b.consent_text, 1000), hp_fax2: '',
   };
 
-  const [portal, mail] = await Promise.all([
-    sendPortal(portalBody).catch((e) => ({ ok: false, error: String(e) })),
-    sendEmail(lead).catch((e) => ({ ok: false, error: String(e) })),
+  const crmMessage = [
+    lead.service && `Service: ${lead.service}`, lead.address && `Address: ${lead.address}`,
+    lead.timing && `Timing: ${lead.timing}`, lead.heard && `Heard about us: ${lead.heard}`,
+    lead.msg && `\n${lead.msg}`, portalBody.page && `\nForm: pwpvt.com${portalBody.page}`,
+  ].filter(Boolean).join('\n');
+
+  const fail = (e) => ({ ok: false, error: String(e) });
+  const [crm, portal, mail] = await Promise.all([
+    sendCrm(lead, crmMessage).catch(fail),
+    sendPortal(portalBody).catch(fail),
+    sendEmail(lead).catch(fail),
   ]);
-  if (!portal.ok) console.error('portal-lead failed', portal.error);
+  if (!crm.ok && !crm.skipped) console.error('crm intake failed', crm.error);
+  if (!portal.ok && !portal.skipped) console.error('portal-lead failed', portal.error);
   if (!mail.ok) console.error('lead email failed', mail.error);
 
-  if (portal.ok || mail.ok) return res.status(200).json({ ok: true });
+  if (crm.ok || portal.ok || mail.ok) return res.status(200).json({ ok: true });
   return res.status(502).json({ ok: false, error: 'That didn’t go through.' });
 };
