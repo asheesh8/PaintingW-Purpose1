@@ -1,0 +1,15 @@
+{
+  "redirects": [
+    { "source": "/about-us/?", "destination": "/about.html", "permanent": true },
+    { "source": "/contact-us/?", "destination": "/contact.html", "permanent": true },
+    { "source": "/free-estimates/?", "destination": "/contact.html", "permanent": true },
+    { "source": "/jobs/?", "destination": "/careers.html", "permanent": true },
+    { "source": "/portfolio/?", "destination": "/work.html", "permanent": true },
+    { "source": "/services/?", "destination": "/services.html", "permanent": true },
+    { "source": "/about/?", "destination": "/about.html", "permanent": true },
+    { "source": "/contact/?", "destination": "/contact.html", "permanent": true },
+    { "source": "/careers/?", "destination": "/careers.html", "permanent": true },
+    { "source": "/work/?", "destination": "/work.html", "permanent": true },
+    { "source": "/purpose/?", "destination": "/purpose.html", "permanent": true }
+  ]
+}

@@ -95,7 +95,7 @@ def hero_media(name, alt, eager=False, tall_only=False, clip=True):
     return pic
 
 
-SITE = 'https://paintingwithpurpose01.vercel.app'
+SITE = 'https://www.pwpvt.com'
 
 # The estimate form posts to the ArkiTech client portal: it saves the lead, texts the PWP team and adds the customer to JobTread.
 # The portal only accepts posts from the origins listed for this client (this site's domains and localhost).
