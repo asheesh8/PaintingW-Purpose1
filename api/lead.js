@@ -9,7 +9,7 @@
 const PORTAL_URL = process.env.PORTAL_LEAD_URL === 'off' ? '' : (process.env.PORTAL_LEAD_URL || 'https://bnmntlqjoiqrskjkfzsv.supabase.co/functions/v1/portal-lead');
 const CRM_URL = process.env.CRM_INTAKE_URL || 'https://www.arkitech.dev/api/public/intake/painting-with-purpose';
 const CRM_KEY = process.env.CRM_INTAKE_KEY || '';
-const LEAD_TO = (process.env.LEAD_TO || 'marketing@pwpvt.com').split(',').map((s) => s.trim()).filter(Boolean);
+const LEAD_TO = (process.env.LEAD_TO || 'office@pwpvt.com').split(',').map((s) => s.trim()).filter(Boolean);
 const LEAD_FROM = process.env.LEAD_FROM || 'Painting With Purpose Website <leads@pwpvt.com>';
 const MIN_FILL_MS = 3000;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
