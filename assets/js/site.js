@@ -268,6 +268,7 @@
   /* Validate forms, then send the estimate or prepare a career email draft. */
   var phoneOk = function (v) { var d = v.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return d.length === 10; };
   $$('[data-form]').forEach(function (form) {
+    form.dataset.loadedAt = Date.now();
     var heard = form.elements.heard, other = form.elements.heard_other;
     if (heard && other) {
       var syncReferral = function () {
@@ -338,6 +339,8 @@
         source: leadSource,
         consent_text: ($('.consent', form) || {}).textContent || '',
         hp_fax2: v('hp_fax2'),
+        address: v('address'), timing: v('timing'), heard: referral, msg: v('msg'),
+        elapsed_ms: Date.now() - (+form.dataset.loadedAt || 0),
       };
       form.dataset.sending = '1';
       if (err) err.hidden = true;

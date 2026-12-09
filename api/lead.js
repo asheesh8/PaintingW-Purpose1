@@ -1,0 +1,150 @@
+// Estimate form handler.
+// Each real lead goes two places at once:
+//   1. the ArkiTech client portal (portal-lead), so it shows up in the CRM for us and in Zach's portal login
+//   2. an email straight from Resend (from @pwpvt.com) to the Painting With Purpose inbox
+// Spam is dropped quietly before either: a hidden honeypot field, a minimum fill time,
+// a per-IP rate limit, and a few content checks.
+
+const PORTAL_URL = process.env.PORTAL_LEAD_URL || 'https://bnmntlqjoiqrskjkfzsv.supabase.co/functions/v1/portal-lead';
+const LEAD_TO = (process.env.LEAD_TO || 'marketing@pwpvt.com').split(',').map((s) => s.trim()).filter(Boolean);
+const LEAD_FROM = process.env.LEAD_FROM || 'Painting With Purpose Website <leads@pwpvt.com>';
+const MIN_FILL_MS = 3000;
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_MAX = 5;
+
+const hits = new Map(); // best effort, per warm instance
+
+function rateLimited(ip) {
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
+  list.push(now);
+  hits.set(ip, list);
+  if (hits.size > 5000) hits.clear();
+  return list.length > RATE_MAX;
+}
+
+const clip = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function looksLikeSpam(lead) {
+  const text = [lead.name, lead.msg, lead.timing, lead.address].join(' ');
+  const links = (text.match(/https?:\/\/|www\./gi) || []).length;
+  if (links > 1) return true;
+  if (/<a\s|\[url=|\[link=/i.test(text)) return true;
+  if (/\b(seo|backlinks?|crypto|bitcoin|casino|viagra|loan offer|guest post|rank your (site|website))\b/i.test(text)) return true;
+  if (/[Ѐ-ӿ一-鿿]{6,}/.test(text)) return true; // long runs of Cyrillic or CJK
+  if (lead.name && /https?:|@|\d{5,}/.test(lead.name)) return true;
+  return false;
+}
+
+function emailHtml(lead) {
+  const row = (label, value) => value
+    ? `<tr><td style="padding:10px 0;border-bottom:1px solid #e6edf2;color:#5b6b78;font-size:13px;width:140px;vertical-align:top">${esc(label)}</td>` +
+      `<td style="padding:10px 0;border-bottom:1px solid #e6edf2;color:#14202b;font-size:15px;vertical-align:top">${value}</td></tr>`
+    : '';
+  const tel = lead.phone.replace(/[^\d+]/g, '');
+  const rows = [
+    row('Name', esc(lead.name)),
+    row('Email', `<a href="mailto:${esc(lead.email)}" style="color:#105677">${esc(lead.email)}</a>`),
+    row('Phone', lead.phone ? `<a href="tel:${esc(tel)}" style="color:#105677">${esc(lead.phone)}</a>` : ''),
+    row('Address', esc(lead.address)),
+    row('Service', esc(lead.service)),
+    row('Timing', esc(lead.timing)),
+    row('Heard about us', esc(lead.heard)),
+  ].join('');
+  const project = lead.msg
+    ? `<p style="margin:24px 0 6px;color:#5b6b78;font-size:13px">About the project</p>` +
+      `<p style="margin:0;padding:14px 16px;background:#f3f7fa;border-radius:6px;color:#14202b;font-size:15px;line-height:1.5;white-space:pre-wrap">${esc(lead.msg)}</p>`
+    : '';
+  const btn = (href, label, solid) =>
+    `<a href="${href}" style="display:inline-block;margin:0 8px 8px 0;padding:11px 18px;border-radius:6px;font-size:14px;font-weight:600;text-decoration:none;` +
+    (solid ? 'background:#105677;color:#ffffff' : 'background:#ffffff;color:#105677;border:1px solid #105677') + `">${label}</a>`;
+  return `<!doctype html><html><body style="margin:0;padding:0;background:#eef3f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f6;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:10px;overflow:hidden">
+<tr><td style="background:#105677;padding:22px 28px">
+<p style="margin:0;color:#68ABE4;font-size:12px;letter-spacing:.08em;text-transform:uppercase">New estimate request</p>
+<p style="margin:6px 0 0;color:#ffffff;font-size:22px;font-weight:600">${esc(lead.name)}${lead.service ? ` <span style="font-weight:400;color:#cfe3f3">· ${esc(lead.service)}</span>` : ''}</p>
+</td></tr>
+<tr><td style="padding:24px 28px 8px">
+${btn(`mailto:${esc(lead.email)}?subject=${encodeURIComponent('Your painting estimate request')}`, 'Reply by email', true)}${lead.phone ? btn(`tel:${esc(tel)}`, 'Call', false) + btn(`sms:${esc(tel)}`, 'Text', false) : ''}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px">${rows}</table>
+${project}
+</td></tr>
+<tr><td style="padding:20px 28px 26px;color:#8a98a4;font-size:12px;line-height:1.5">
+Sent from the estimate form on pwpvt.com${lead.source ? ` (${esc(lead.source)})` : ''}. Also saved in your client portal.<br>Hit reply to answer ${esc(lead.name.split(' ')[0] || 'them')} directly.
+</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+function emailText(lead) {
+  return [
+    `New estimate request from ${lead.name}`, '',
+    `Email: ${lead.email}`, `Phone: ${lead.phone}`,
+    lead.address ? `Address: ${lead.address}` : null, lead.service ? `Service: ${lead.service}` : null,
+    lead.timing ? `Timing: ${lead.timing}` : null, lead.heard ? `Heard about us: ${lead.heard}` : null,
+    lead.msg ? `\nAbout the project:\n${lead.msg}` : null, '',
+    'Sent from the estimate form on pwpvt.com. Reply to this email to answer them directly.',
+  ].filter((l) => l !== null).join('\n');
+}
+
+async function sendEmail(lead) {
+  if (!process.env.RESEND_API_KEY) return { ok: false, error: 'RESEND_API_KEY not set' };
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: LEAD_FROM,
+      to: LEAD_TO,
+      reply_to: lead.email,
+      subject: `New estimate request: ${lead.name}${lead.service ? ` (${lead.service})` : ''}`,
+      html: emailHtml(lead),
+      text: emailText(lead),
+    }),
+  });
+  return { ok: r.ok, error: r.ok ? null : `resend ${r.status} ${await r.text().catch(() => '')}` };
+}
+
+async function sendPortal(body) {
+  const r = await fetch(PORTAL_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  return { ok: r.ok && j.ok !== false, error: r.ok ? j.error : `portal ${r.status}` };
+}
+
+module.exports = async function handler(req, res) {
+  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ ok: false, error: 'Method not allowed' }); }
+  const b = typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch (e) { return {}; } })() : (req.body || {});
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+
+  const lead = {
+    name: clip(b.name, 120), email: clip(b.email, 200), phone: clip(b.phone, 40), address: clip(b.address, 240),
+    service: clip(b.service, 120), timing: clip(b.timing, 240), heard: clip(b.heard, 240), msg: clip(b.msg, 4000),
+    source: clip(b.source, 200),
+  };
+
+  // Bots get a normal-looking success so they don't retry, and nothing is sent.
+  const elapsed = Number(b.elapsed_ms);
+  if (clip(b.hp_fax2, 200) || (Number.isFinite(elapsed) && elapsed < MIN_FILL_MS) || looksLikeSpam(lead)) {
+    return res.status(200).json({ ok: true });
+  }
+  if (rateLimited(ip)) return res.status(429).json({ ok: false, error: 'Too many requests. Please try again in a few minutes.' });
+  if (!lead.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email) || lead.phone.replace(/\D/g, '').length < 10) {
+    return res.status(400).json({ ok: false, error: 'Please check your name, email and phone.' });
+  }
+
+  const portalBody = {
+    org: clip(b.org, 80) || 'painting-with-purpose', name: lead.name, email: lead.email, phone: lead.phone,
+    service: lead.service, message: clip(b.message, 5000), town: clip(b.town, 120), page: clip(b.page, 200),
+    source: b.source, consent_text: clip(b.consent_text, 1000), hp_fax2: '',
+  };
+
+  const [portal, mail] = await Promise.all([
+    sendPortal(portalBody).catch((e) => ({ ok: false, error: String(e) })),
+    sendEmail(lead).catch((e) => ({ ok: false, error: String(e) })),
+  ]);
+  if (!portal.ok) console.error('portal-lead failed', portal.error);
+  if (!mail.ok) console.error('lead email failed', mail.error);
+
+  if (portal.ok || mail.ok) return res.status(200).json({ ok: true });
+  return res.status(502).json({ ok: false, error: 'That didn’t go through.' });
+};

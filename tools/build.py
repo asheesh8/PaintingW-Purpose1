@@ -644,7 +644,7 @@ page('contact.html', 'Request a proposal · Painting With Purpose', f'Request yo
     <h1 id="proposal">Request a proposal.</h1>
     <p class="lede">Our team is ready to start your next painting project, no matter how big or small. Call or text <a class="tlink" href="tel:{TEL}">802-PAINTER</a>, email <a class="tlink" href="mailto:{EMAIL}">{EMAIL}</a>, or use the form.</p>
     <p class="season">We are currently scheduling exterior painting consultations for projects to perform in exterior season 2027.</p>
-    <form class="form" data-form="estimate" data-endpoint="{PORTAL_LEAD_URL}" data-org="{PORTAL_ORG}" novalidate>
+    <form class="form" data-form="estimate" data-endpoint="/api/lead" data-org="{PORTAL_ORG}" novalidate>
       <label class="field"><span>First and last name</span><input name="name" autocomplete="name" required></label>
       <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
       <label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
