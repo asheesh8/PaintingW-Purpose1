@@ -103,6 +103,21 @@ PORTAL_LEAD_URL = 'https://bnmntlqjoiqrskjkfzsv.supabase.co/functions/v1/portal-
 PORTAL_ORG = 'painting-with-purpose'
 
 
+# Analytics. Vercel Web Analytics (cookieless, no banner needed) is on for every page.
+# Google Analytics 4 loads only when GA_ID is set: paste the G-XXXXXXX measurement ID here and rebuild.
+GA_ID = ''
+
+
+def analytics_head():
+    tags = ('<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>\n'
+            '<script defer src="/_vercel/insights/script.js"></script>\n')
+    if GA_ID:
+        tags += (f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>\n'
+                 '<script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} '
+                 f"gtag('js', new Date()); gtag('config', '{GA_ID}');</script>\n")
+    return tags
+
+
 # ContractorsRanked badge (Gabe, Nov 10): #1 for painters in Chittenden County, links to their listing
 RANKED = ('<a class="ftr-ranked" href="https://www.contractorsranked.com/painters/essex-junction-vt" target="_blank" rel="noopener">'
           '<img src="https://www.contractorsranked.com/badges/contractors-ranked-listed.svg" alt="Listed on ContractorsRanked" width="240" height="80" loading="lazy"></a>')
@@ -138,7 +153,7 @@ def page(fn, title, desc, body, current=None, og='assets/og.jpg', over=False):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="assets/css/site.css">
-</head>
+{analytics_head()}</head>
 <body{' class="over"' if over else ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="hdr">
@@ -277,7 +292,7 @@ def review_card(quote, name, rating=None):
 CERTS = [('Training &amp; credentials', ['EPA RRP Certified Firm', 'OSHA 10 compliant', 'Registered Vermont contractor', 'Respirator fit testing',
                         'Google certified']),
          ('Insurance &amp; business standing', ['Fully insured', 'In good standing with the Vermont Secretary of State',
-                                           'D-U-N-S Number (Dun &amp; Bradstreet)', 'EMR rating of 0.91 (FY26)',
+                                           'D-U-N-S Number (Dun &amp; Bradstreet)', 'Current EMR rating: 0.86',
                                            '100% commercial contractor pre-qualification record']),
          ('Awards &amp; recognition', ['Meyers Cup grand prize champions, 2024', 'UVM business pitch competition grand prize winners, 2023',
                          'Catamount Innovation Fund selection, 2022–2023'])]

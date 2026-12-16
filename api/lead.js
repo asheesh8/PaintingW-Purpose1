@@ -3,6 +3,8 @@
 //   1. the ArkiTech CRM at arkitech.dev (workspace painting-with-purpose), so we and Zach see it in the portal.
 //      While the old command center is being retired, it also still goes to the old portal-lead function.
 //   2. an email straight from Resend (from @pwpvt.com) to the Painting With Purpose inbox
+//   3. a short text alert through Twilio, once TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM and
+//      LEAD_SMS_TO (comma-separated numbers) are set in Vercel. Until then this step is skipped.
 // Spam is dropped quietly before either: a hidden honeypot field, a minimum fill time,
 // a per-IP rate limit, and a few content checks.
 
@@ -11,6 +13,7 @@ const CRM_URL = process.env.CRM_INTAKE_URL || 'https://www.arkitech.dev/api/publ
 const CRM_KEY = process.env.CRM_INTAKE_KEY || '';
 const LEAD_TO = (process.env.LEAD_TO || 'office@pwpvt.com').split(',').map((s) => s.trim()).filter(Boolean);
 const LEAD_FROM = process.env.LEAD_FROM || 'Painting With Purpose Website <leads@pwpvt.com>';
+const SMS_TO = (process.env.LEAD_SMS_TO || '').split(',').map((s) => s.trim()).filter(Boolean);
 const MIN_FILL_MS = 3000;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX = 5;
@@ -108,6 +111,24 @@ async function sendEmail(lead) {
   return { ok: r.ok, error: r.ok ? null : `resend ${r.status} ${await r.text().catch(() => '')}` };
 }
 
+async function sendSms(lead) {
+  const { TWILIO_ACCOUNT_SID: sid, TWILIO_AUTH_TOKEN: token, TWILIO_FROM: from } = process.env;
+  if (!sid || !token || !from || !SMS_TO.length) return { ok: false, skipped: true };
+  const body = clip([
+    `New PWP estimate request: ${lead.name}`,
+    lead.service && lead.service, lead.phone, lead.address,
+    'Details in office@pwpvt.com',
+  ].filter(Boolean).join('\n'), 600);
+  const auth = 'Basic ' + Buffer.from(`${sid}:${token}`).toString('base64');
+  const results = await Promise.all(SMS_TO.map((to) => fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
+    method: 'POST',
+    headers: { Authorization: auth, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ To: to, From: from, Body: body }).toString(),
+  }).then(async (r) => (r.ok ? null : `twilio ${r.status} ${await r.text().catch(() => '')}`))));
+  const errors = results.filter(Boolean);
+  return { ok: !errors.length, error: errors.join('; ') || null };
+}
+
 async function sendCrm(lead, message) {
   if (!CRM_KEY) return { ok: false, skipped: true, error: 'CRM_INTAKE_KEY not set' };
   const r = await fetch(CRM_URL, {
@@ -160,14 +181,16 @@ module.exports = async function handler(req, res) {
   ].filter(Boolean).join('\n');
 
   const fail = (e) => ({ ok: false, error: String(e) });
-  const [crm, portal, mail] = await Promise.all([
+  const [crm, portal, mail, sms] = await Promise.all([
     sendCrm(lead, crmMessage).catch(fail),
     sendPortal(portalBody).catch(fail),
     sendEmail(lead).catch(fail),
+    sendSms(lead).catch(fail),
   ]);
   if (!crm.ok && !crm.skipped) console.error('crm intake failed', crm.error);
   if (!portal.ok && !portal.skipped) console.error('portal-lead failed', portal.error);
   if (!mail.ok) console.error('lead email failed', mail.error);
+  if (!sms.ok && !sms.skipped) console.error('lead sms failed', sms.error);
 
   if (crm.ok || portal.ok || mail.ok) return res.status(200).json({ ok: true });
   return res.status(502).json({ ok: false, error: 'That didn’t go through.' });

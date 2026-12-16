@@ -313,8 +313,13 @@
       });
       if (bad.length) { bad[0].focus(); return; }
       var s = $('.submit', form), err = $('.form-err', form);
-      var done = function () { $('.form-ok', form).hidden = false; if (s) s.hidden = true; };
       var v = function (n) { var f = form.elements[n]; return f ? f.value.trim() : ''; };
+      var done = function () {
+        $('.form-ok', form).hidden = false; if (s) s.hidden = true;
+        // count the lead in analytics (Vercel custom event, and GA4 when it is loaded)
+        try { if (window.va) window.va('event', { name: 'lead', service: v('service') || 'unspecified' }); } catch (e) {}
+        try { if (window.gtag) window.gtag('event', 'generate_lead', { form: form.dataset.form || 'estimate' }); } catch (e) {}
+      };
       if (form.dataset.emailTo) {
         var details = [['Name', v('name')], ['Email', v('email')], ['Phone', v('phone')], ['Town', v('town')], ['Years of experience', v('years')]]
           .filter(function (p) { return p[1]; }).map(function (p) { return p[0] + ': ' + p[1]; });
