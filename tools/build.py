@@ -102,6 +102,19 @@ SITE = 'https://www.pwpvt.com'
 PORTAL_LEAD_URL = 'https://bnmntlqjoiqrskjkfzsv.supabase.co/functions/v1/portal-lead'
 PORTAL_ORG = 'painting-with-purpose'
 
+# Google Analytics 4 (property in ArkiTech's Analytics account; feeds the monthly report in the ArkiTech portal).
+# Leave GA_ID empty and no tag is added to any page. site.js sends three events when the tag is present:
+# click_to_call (tel: links), email_click (mailto: links) and generate_lead (estimate form sent).
+GA_ID = ''
+
+
+def ga_tag():
+    if not GA_ID:
+        return ''
+    return (f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>\n'
+            '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}'
+            f"gtag('js',new Date());gtag('config','{GA_ID}');</script>\n")
+
 
 # ContractorsRanked badge (Gabe, Nov 10): #1 for painters in Chittenden County, links to their listing
 RANKED = ('<a class="ftr-ranked" href="https://www.contractorsranked.com/painters/essex-junction-vt" target="_blank" rel="noopener">'
@@ -138,7 +151,7 @@ def page(fn, title, desc, body, current=None, og='assets/og.jpg', over=False):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="assets/css/site.css">
-</head>
+{ga_tag()}</head>
 <body{' class="over"' if over else ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="hdr">
@@ -277,7 +290,7 @@ def review_card(quote, name, rating=None):
 CERTS = [('Training &amp; credentials', ['EPA RRP Certified Firm', 'OSHA 10 compliant', 'Registered Vermont contractor', 'Respirator fit testing',
                         'Google certified']),
          ('Insurance &amp; business standing', ['Fully insured', 'In good standing with the Vermont Secretary of State',
-                                           'D-U-N-S Number (Dun &amp; Bradstreet)', 'EMR rating of 0.91 (FY26)',
+                                           'D-U-N-S Number (Dun &amp; Bradstreet)', 'Current EMR rating: 0.86',
                                            '100% commercial contractor pre-qualification record']),
          ('Awards &amp; recognition', ['Meyers Cup grand prize champions, 2024', 'UVM business pitch competition grand prize winners, 2023',
                          'Catamount Innovation Fund selection, 2022–2023'])]
