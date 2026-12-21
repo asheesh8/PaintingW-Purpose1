@@ -102,10 +102,32 @@ SITE = 'https://www.pwpvt.com'
 PORTAL_LEAD_URL = 'https://bnmntlqjoiqrskjkfzsv.supabase.co/functions/v1/portal-lead'
 PORTAL_ORG = 'painting-with-purpose'
 
-# Google Analytics 4 (property in ArkiTech's Analytics account; feeds the monthly report in the ArkiTech portal).
-# Leave GA_ID empty and no tag is added to any page. site.js sends three events when the tag is present:
-# click_to_call (tel: links), email_click (mailto: links) and generate_lead (estimate form sent).
+# Google Tag Manager container (Gabe's Google Ads campaign, Dec 2026). The Google Ads conversion tags, call tracking
+# and any Google Analytics tag are set up inside Tag Manager, not here. Leave GTM_ID empty and no container is added.
+# site.js pushes these dataLayer events, which Tag Manager triggers can listen for (Custom Event trigger, same name):
+#   generate_lead  the estimate form was sent and the site showed its thank-you message
+#   click_to_call  a tel: link was tapped        email_click  a mailto: link was tapped
+GTM_ID = 'GTM-NH46993K'
+
+# Google Analytics 4 sent straight from the page (gtag.js), for the monthly report in the ArkiTech portal.
+# Leave GA_ID empty when Analytics is set up inside Tag Manager instead, or every visit is counted twice.
 GA_ID = ''
+
+
+def gtm_head():
+    if not GTM_ID:
+        return ''
+    return ("<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});"
+            "var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;"
+            "j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})"
+            f"(window,document,'script','dataLayer','{GTM_ID}');</script>\n")
+
+
+def gtm_body():
+    if not GTM_ID:
+        return ''
+    return (f'<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={GTM_ID}" '
+            'height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>\n')
 
 
 def ga_tag():
@@ -134,7 +156,7 @@ def page(fn, title, desc, body, current=None, og='assets/og.jpg', over=False):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{title}</title>
+{gtm_head()}<title>{title}</title>
 <meta name="description" content="{desc}">
 <meta name="theme-color" content="#FAF8F4">
 <meta property="og:title" content="{title}">
@@ -153,7 +175,7 @@ def page(fn, title, desc, body, current=None, og='assets/og.jpg', over=False):
 <link rel="stylesheet" href="assets/css/site.css">
 {ga_tag()}</head>
 <body{' class="over"' if over else ''}>
-<a class="skip" href="#main">Skip to content</a>
+{gtm_body()}<a class="skip" href="#main">Skip to content</a>
 <header class="hdr">
   <a class="logo" href="index.html" aria-label="Painting With Purpose, home"><img class="logo-n" src="assets/logo-navy-180.png" srcset="assets/logo-navy-360.png 2x" alt="Painting With Purpose" width="180" height="116"><img class="logo-w" src="assets/logo-white-180.png" srcset="assets/logo-white-360.png 2x" alt="" width="180" height="116"></a>
   <nav class="hdr-r" aria-label="Primary"><a class="hide-s" href="work.html"{cur("work.html", current)}>Work</a><a href="contact.html"{cur("contact.html", current)}>Contact</a><button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button></nav>

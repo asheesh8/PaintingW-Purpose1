@@ -313,7 +313,7 @@
       });
       if (bad.length) { bad[0].focus(); return; }
       var s = $('.submit', form), err = $('.form-err', form);
-      var done = function () { $('.form-ok', form).hidden = false; if (s) s.hidden = true; track('generate_lead', { form: form.dataset.form || 'estimate', page: location.pathname }); };
+      var done = function () { $('.form-ok', form).hidden = false; if (s) s.hidden = true; track('generate_lead', { form_name: form.dataset.form || 'estimate', page_path: location.pathname }); };
       var v = function (n) { var f = form.elements[n]; return f ? f.value.trim() : ''; };
       if (form.dataset.emailTo) {
         var details = [['Name', v('name')], ['Email', v('email')], ['Phone', v('phone')], ['Town', v('town')], ['Years of experience', v('years')]]
@@ -539,13 +539,19 @@ document.querySelectorAll('[data-detail-lens]').forEach(function (photo) {
   new ResizeObserver(scheduleRender).observe(image);
 });
 
-/* Google Analytics events, sent only when the GA4 tag is on the page (GA_ID in tools/build.py) */
+/* Lead and contact events for Google Tag Manager (GTM_ID in tools/build.py) and, if it is on the page, the GA4 tag (GA_ID).
+   Each one is pushed to the dataLayer as { event: name, ...params } so a Tag Manager Custom Event trigger can fire on it. */
 function track(name, params) {
-  if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+  params = params || {};
+  var ev = { event: name };
+  for (var k in params) ev[k] = params[k];
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push(ev);
+  if (typeof window.gtag === 'function') window.gtag('event', name, params);
 }
 document.addEventListener('click', function (e) {
   var a = e.target && e.target.closest && e.target.closest('a[href^="tel:"], a[href^="mailto:"]');
   if (!a) return;
   var tel = a.getAttribute('href').indexOf('tel:') === 0;
-  track(tel ? 'click_to_call' : 'email_click', { link_text: (a.textContent || '').trim().slice(0, 60), page: location.pathname });
+  track(tel ? 'click_to_call' : 'email_click', { link_text: (a.textContent || '').trim().slice(0, 60), page_path: location.pathname });
 });
