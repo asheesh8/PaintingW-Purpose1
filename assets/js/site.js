@@ -542,12 +542,14 @@ document.querySelectorAll('[data-detail-lens]').forEach(function (photo) {
 /* Lead and contact events for Google Tag Manager (GTM_ID in tools/build.py) and, if it is on the page, the GA4 tag (GA_ID).
    Each one is pushed to the dataLayer as { event: name, ...params } so a Tag Manager Custom Event trigger can fire on it. */
 function track(name, params) {
-  params = params || {};
-  var ev = { event: name };
-  for (var k in params) ev[k] = params[k];
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push(ev);
-  if (typeof window.gtag === 'function') window.gtag('event', name, params);
+  try { /* tracking must never get in the way of the form or a link */
+    params = params || {};
+    var ev = { event: name };
+    for (var k in params) ev[k] = params[k];
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(ev);
+    if (typeof window.gtag === 'function') window.gtag('event', name, params);
+  } catch (e) {}
 }
 document.addEventListener('click', function (e) {
   var a = e.target && e.target.closest && e.target.closest('a[href^="tel:"], a[href^="mailto:"]');
