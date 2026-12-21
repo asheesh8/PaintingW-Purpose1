@@ -818,4 +818,14 @@ for attr in ('href="', 'src="', 'srcset="'):
 import re
 nf = re.sub(r'href="([a-z0-9-]+\.html)', r'href="/\1', nf)
 open('404.html', 'w', encoding='utf-8').write(nf)
+# Search engines: a sitemap of the real pages (clean addresses) and a robots.txt that points to it.
+# Submit https://www.pwpvt.com/sitemap.xml in Google Search Console once the property is verified.
+SITEMAP_PAGES = ['index.html', 'services.html', 'work.html', 'purpose.html', 'about.html', 'careers.html', 'contact.html']
+with open('sitemap.xml', 'w', encoding='utf-8') as sm:
+    sm.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+    for fn in SITEMAP_PAGES:
+        sm.write(f'  <url><loc>{SITE}/{clean_path(fn)}</loc></url>\n')
+    sm.write('</urlset>\n')
+with open('robots.txt', 'w', encoding='utf-8') as rb:
+    rb.write(f'User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITE}/sitemap.xml\n')
 print('built')
