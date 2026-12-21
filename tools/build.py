@@ -143,6 +143,20 @@ RANKED = ('<a class="ftr-ranked" href="https://www.contractorsranked.com/painter
           '<img src="https://www.contractorsranked.com/badges/contractors-ranked-listed.svg" alt="Listed on ContractorsRanked" width="240" height="80" loading="lazy"></a>')
 
 
+# Clean addresses (Dec 2026): Vercel serves about.html at /about (cleanUrls in vercel.json) and redirects
+# /about.html to /about, so every internal link points straight at the clean address and never causes a redirect.
+PAGE_LINK = re.compile(r'href="([a-z0-9-]+)\.html(?=[#?"])')
+
+
+def clean_path(fn):
+    name = fn.removesuffix('.html')
+    return '' if name == 'index' else name
+
+
+def clean_links(doc):
+    return PAGE_LINK.sub(lambda m: 'href="/' + clean_path(m.group(1) + '.html'), doc)
+
+
 def page(fn, title, desc, body, current=None, og='assets/og.jpg', over=False):
     og_details = ''
     if og == PORCH_PHOTO:
@@ -162,11 +176,11 @@ def page(fn, title, desc, body, current=None, og='assets/og.jpg', over=False):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:image" content="{SITE}/{og}">
-{og_details}<meta property="og:url" content="{SITE}/{fn}">
+{og_details}<meta property="og:url" content="{SITE}/{clean_path(fn)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Painting With Purpose">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="{SITE}/{fn}">
+<link rel="canonical" href="{SITE}/{clean_path(fn)}">
 <link rel="icon" href="assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -198,7 +212,7 @@ def page(fn, title, desc, body, current=None, og='assets/og.jpg', over=False):
 </body>
 </html>
 '''
-    open(fn, 'w', encoding='utf-8').write(doc)
+    open(fn, 'w', encoding='utf-8').write(clean_links(doc))
 
 
 # ---------------------------------------------------------------- home
