@@ -450,6 +450,8 @@ def POSATTR(fn):
 
 
 def legacy_page(filename, target, title, label):
+    # Legacy stubs point at the clean /work address (never work.html), so Google keeps /work as the canonical.
+    target = '/' + target.replace('.html', '', 1)
     with open(filename, 'w', encoding='utf-8') as legacy:
         legacy.write(f"""<!doctype html>
 <html lang="en">
@@ -457,7 +459,7 @@ def legacy_page(filename, target, title, label):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="0; url={target}">
-<link rel="canonical" href="{SITE}/work.html">
+<link rel="canonical" href="{SITE}/work">
 <title>{title} · Painting With Purpose</title>
 </head>
 <body><p><a href="{target}">{label}</a></p></body>
