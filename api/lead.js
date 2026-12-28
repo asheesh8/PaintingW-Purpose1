@@ -167,13 +167,13 @@ async function jobTreadSetup() {
     return ((f.organization || {}).customFields || {}).nodes || [];
   };
   const all = await list(full).catch(() => list(basic));
-  const contactFields = all.filter((n) => /contact/i.test(n.targetType || ''));
+  const contactFields = all.filter((n) => /^customerContact$/i.test(n.targetType || '')); // not vendorContact
   const pick = (re) => (contactFields.find((n) => re.test(n.name || '')) || {}).id || null;
   const required = (re) => all.filter((n) => re.test(n.targetType || '') && Number(n.minValuesRequired) > 0);
   jtSetup = {
     orgId, emailField: pick(/e-?mail/i), phoneField: pick(/phone|mobile|cell/i),
-    accountRequired: required(/^(?!.*contact).*(customer|account)/i),
-    contactRequired: required(/contact/i),
+    accountRequired: required(/^(customer|account)$/i),
+    contactRequired: required(/^customerContact$/i),
     locationRequired: required(/location/i),
   };
   if (jtSetup.accountRequired.length || jtSetup.contactRequired.length || jtSetup.locationRequired.length) {
@@ -189,7 +189,7 @@ async function jobTreadSetup() {
 function requiredValue(field, lead) {
   const opts = Array.isArray(field.options) ? field.options.map((o) => (typeof o === 'string' ? o : (o && (o.name || o.value || o.label)) || '')).filter(Boolean) : [];
   const hints = [
-    /commercial/i.test(lead.service) ? /commercial/i : /residential|homeowner|home/i,
+    /commercial/i.test(lead.service) ? /commercial|business/i : /residential|homeowner|home/i,
     /web|online|internet/i, /new|lead/i,
   ];
   let value = '';
@@ -233,6 +233,7 @@ async function sendJobTread(lead, note) {
   const problems = (await Promise.all(extras)).filter((x) => typeof x === 'string');
   if (!emailField || !phoneField) problems.push(`contact fields not found (email ${!!emailField}, phone ${!!phoneField})`);
   if (problems.length) console.error('jobtread partial', accountId, problems.join('; '));
+  else console.log('jobtread created customer', accountId);
   return { ok: true };
 }
 
