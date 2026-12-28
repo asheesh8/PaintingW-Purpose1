@@ -48,25 +48,25 @@ async function orgId() {
   return orgs[0].id;
 }
 
-const CFV = { customFieldValues: { $: { size: 25 }, nodes: { value: {}, customField: { name: {} } } } };
+const CFV = { customFieldValues: { $: { size: 10 }, nodes: { value: {}, customField: { name: {} } } } };
 const CONTACT = { id: {}, name: {}, ...CFV };
 
 async function closedJobs(since) {
   const id = await orgId();
   const out = [];
   let page = null;
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 20; i++) {
     const q = await pave({
       organization: {
         $: { id },
         jobs: {
-          $: { size: 100, where: ['closedOn', '>=', since], ...(page ? { page } : {}) },
+          $: { size: 20, where: ['closedOn', '>=', since], ...(page ? { page } : {}) },
           nextPage: {},
           nodes: {
             id: {}, name: {}, number: {}, closedOn: {},
             location: {
               id: {}, address: {}, contact: CONTACT,
-              account: { id: {}, name: {}, type: {}, ...CFV, contacts: { $: { size: 5 }, nodes: CONTACT } },
+              account: { id: {}, name: {}, ...CFV },
             },
           },
         },
@@ -98,10 +98,13 @@ const firstName = (name) => {
 };
 
 // One candidate per job: who to text, with what.
-function candidate(job) {
+async function candidate(job) {
   const loc = job.location || {};
   const account = loc.account || {};
-  const contacts = [loc.contact, ...(((account.contacts || {}).nodes) || [])].filter(Boolean);
+  let contacts = [loc.contact].filter(Boolean);
+  if (!contacts.some((c) => toE164(fieldValue(c, /phone|mobile|cell/i))) && account.id) {
+    contacts = contacts.concat(await accountContacts(account.id));
+  }
   const contact = contacts.find((c) => toE164(fieldValue(c, /phone|mobile|cell/i))) || contacts[0] || {};
   const type = /business|commercial/i.test(fieldValue(account, /customer\s*type/i)) ? 'business' : 'home';
   return {
@@ -109,6 +112,12 @@ function candidate(job) {
     customer: account.name || '', contact: contact.name || '', first: firstName(contact.name || account.name),
     phone: toE164(fieldValue(contact, /phone|mobile|cell/i)), type,
   };
+}
+
+// When the job's location has no contact with a phone, look through the customer's contacts.
+async function accountContacts(accountId) {
+  const q = await pave({ account: { $: { id: accountId }, contacts: { $: { size: 5 }, nodes: CONTACT } } });
+  return (((q.account || {}).contacts || {}).nodes) || [];
 }
 
 async function noteOnJob(jobId, message) {
@@ -172,7 +181,7 @@ module.exports = async function handler(req, res) {
     const results = [];
     const seen = new Set();
     for (const job of jobs) {
-      const c = candidate(job);
+      const c = await candidate(job);
       if (!c.phone) { results.push({ ...c, action: 'skip: no phone' }); continue; }
       if (seen.has(c.phone)) { results.push({ ...c, action: 'skip: same customer as another job today' }); continue; }
       seen.add(c.phone);
