@@ -5,6 +5,8 @@
 //   2. an email straight from Resend (from @pwpvt.com) to the Painting With Purpose inbox
 //   3. a short text alert through Twilio, once TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM and
 //      LEAD_SMS_TO (comma-separated numbers) are set in Vercel. Until then this step is skipped.
+//   4. a new customer in Painting With Purpose's JobTread (customer, contact with email and phone, location,
+//      and a note with the request), once JOBTREAD_GRANT_KEY is set in Vercel. Until then this step is skipped.
 // Spam is dropped quietly before either: a hidden honeypot field, a minimum fill time,
 // a per-IP rate limit, and a few content checks.
 
@@ -129,6 +131,67 @@ async function sendSms(lead) {
   return { ok: !errors.length, error: errors.join('; ') || null };
 }
 
+// JobTread's API (Pave) takes one JSON query per POST, with the grant key inside the query.
+const JT_URL = 'https://api.jobtread.com/pave';
+let jtSetup = null; // { orgId, emailField, phoneField }, cached per warm instance
+
+async function pave(query) {
+  const r = await fetch(JT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: { $: { grantKey: process.env.JOBTREAD_GRANT_KEY }, ...query } }),
+  });
+  const text = await r.text();
+  let j = null;
+  try { j = JSON.parse(text); } catch (e) { /* not JSON */ }
+  if (!r.ok || !j) throw new Error(`jobtread ${r.status} ${text.slice(0, 300)}`);
+  return j;
+}
+
+async function jobTreadSetup() {
+  if (jtSetup) return jtSetup;
+  let orgId = process.env.JOBTREAD_ORG_ID || '';
+  if (!orgId) {
+    const g = await pave({ currentGrant: { user: { memberships: { nodes: { organization: { id: {}, name: {} } } } } } });
+    const orgs = ((((g.currentGrant || {}).user || {}).memberships || {}).nodes || []).map((n) => n.organization).filter(Boolean);
+    if (orgs.length !== 1) throw new Error(`jobtread: grant sees ${orgs.length} organizations, set JOBTREAD_ORG_ID`);
+    orgId = orgs[0].id;
+  }
+  // Contact email and phone are custom fields in JobTread, so find their ids by name.
+  const f = await pave({ organization: { $: { id: orgId }, id: {}, customFields: { $: { size: 100 }, nodes: { id: {}, name: {}, targetType: {} } } } });
+  const fields = (((f.organization || {}).customFields || {}).nodes || []).filter((n) => /contact/i.test(n.targetType || ''));
+  const pick = (re) => (fields.find((n) => re.test(n.name || '')) || {}).id || null;
+  jtSetup = { orgId, emailField: pick(/e-?mail/i), phoneField: pick(/phone|mobile|cell/i) };
+  return jtSetup;
+}
+
+async function sendJobTread(lead, note) {
+  if (!process.env.JOBTREAD_GRANT_KEY) return { ok: false, skipped: true };
+  const { orgId, emailField, phoneField } = await jobTreadSetup();
+  const a = await pave({
+    createAccount: { $: { organizationId: orgId, name: lead.name, type: 'customer', suffixIfNecessary: true }, createdAccount: { id: {} } },
+  });
+  const accountId = a.createAccount.createdAccount.id;
+  const cf = {};
+  if (emailField) cf[emailField] = lead.email;
+  if (phoneField) cf[phoneField] = lead.phone;
+  const c = await pave({
+    createContact: { $: { accountId, name: lead.name, customFieldValues: cf }, createdContact: { id: {} } },
+  });
+  const contactId = c.createContact.createdContact.id;
+  const extras = [];
+  if (lead.address) {
+    extras.push(pave({ createLocation: { $: { accountId, contactId, name: lead.address.slice(0, 120), address: lead.address }, createdLocation: { id: {} } } })
+      .catch((e) => `location: ${e.message}`));
+  }
+  extras.push(pave({ createComment: { $: { targetId: accountId, targetType: 'account', message: note }, createdComment: { id: {} } } })
+    .catch((e) => `note: ${e.message}`));
+  const problems = (await Promise.all(extras)).filter((x) => typeof x === 'string');
+  if (!emailField || !phoneField) problems.push(`contact fields not found (email ${!!emailField}, phone ${!!phoneField})`);
+  if (problems.length) console.error('jobtread partial', accountId, problems.join('; '));
+  return { ok: true };
+}
+
 async function sendCrm(lead, message) {
   if (!CRM_KEY) return { ok: false, skipped: true, error: 'CRM_INTAKE_KEY not set' };
   const r = await fetch(CRM_URL, {
@@ -181,16 +244,22 @@ module.exports = async function handler(req, res) {
   ].filter(Boolean).join('\n');
 
   const fail = (e) => ({ ok: false, error: String(e) });
-  const [crm, portal, mail, sms] = await Promise.all([
+  const jtNote = [
+    'Website estimate request (pwpvt.com)', `Email: ${lead.email}`, `Phone: ${lead.phone}`,
+    crmMessage,
+  ].filter(Boolean).join('\n');
+  const [crm, portal, mail, sms, jt] = await Promise.all([
     sendCrm(lead, crmMessage).catch(fail),
     sendPortal(portalBody).catch(fail),
     sendEmail(lead).catch(fail),
     sendSms(lead).catch(fail),
+    sendJobTread(lead, jtNote).catch(fail),
   ]);
   if (!crm.ok && !crm.skipped) console.error('crm intake failed', crm.error);
   if (!portal.ok && !portal.skipped) console.error('portal-lead failed', portal.error);
   if (!mail.ok) console.error('lead email failed', mail.error);
   if (!sms.ok && !sms.skipped) console.error('lead sms failed', sms.error);
+  if (!jt.ok && !jt.skipped) console.error('jobtread failed', jt.error);
 
   if (crm.ok || portal.ok || mail.ok) return res.status(200).json({ ok: true });
   return res.status(502).json({ ok: false, error: 'That didn’t go through.' });
