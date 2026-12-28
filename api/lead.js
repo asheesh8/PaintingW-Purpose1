@@ -158,21 +158,65 @@ async function jobTreadSetup() {
     orgId = orgs[0].id;
   }
   // Contact email and phone are custom fields in JobTread, so find their ids by name.
-  const f = await pave({ organization: { $: { id: orgId }, id: {}, customFields: { $: { size: 100 }, nodes: { id: {}, name: {}, targetType: {} } } } });
-  const fields = (((f.organization || {}).customFields || {}).nodes || []).filter((n) => /contact/i.test(n.targetType || ''));
-  const pick = (re) => (fields.find((n) => re.test(n.name || '')) || {}).id || null;
-  jtSetup = { orgId, emailField: pick(/e-?mail/i), phoneField: pick(/phone|mobile|cell/i) };
+  // Also read every field's options and whether it is required, so required fields
+  // (such as a "Customer Type" choice on customers) can be filled in.
+  const basic = { id: {}, name: {}, targetType: {}, type: {} };
+  const full = { ...basic, options: {}, minValuesRequired: {}, maxValuesAllowed: {}, defaultValue: {} };
+  const list = async (fields) => {
+    const f = await pave({ organization: { $: { id: orgId }, id: {}, customFields: { $: { size: 100 }, nodes: fields } } });
+    return ((f.organization || {}).customFields || {}).nodes || [];
+  };
+  const all = await list(full).catch(() => list(basic));
+  const contactFields = all.filter((n) => /contact/i.test(n.targetType || ''));
+  const pick = (re) => (contactFields.find((n) => re.test(n.name || '')) || {}).id || null;
+  const required = (re) => all.filter((n) => re.test(n.targetType || '') && Number(n.minValuesRequired) > 0);
+  jtSetup = {
+    orgId, emailField: pick(/e-?mail/i), phoneField: pick(/phone|mobile|cell/i),
+    accountRequired: required(/^(?!.*contact).*(customer|account)/i),
+    contactRequired: required(/contact/i),
+    locationRequired: required(/location/i),
+  };
+  if (jtSetup.accountRequired.length || jtSetup.contactRequired.length || jtSetup.locationRequired.length) {
+    console.log('jobtread required fields', JSON.stringify(
+      [...jtSetup.accountRequired, ...jtSetup.contactRequired, ...jtSetup.locationRequired]
+        .map((n) => ({ name: n.name, targetType: n.targetType, type: n.type, options: n.options }))));
+  }
   return jtSetup;
+}
+
+// A value for a required custom field: the option that best matches the lead (commercial or
+// residential work, a website source), else the field's default, else its first option, else plain text.
+function requiredValue(field, lead) {
+  const opts = Array.isArray(field.options) ? field.options.map((o) => (typeof o === 'string' ? o : (o && (o.name || o.value || o.label)) || '')).filter(Boolean) : [];
+  const hints = [
+    /commercial/i.test(lead.service) ? /commercial/i : /residential|homeowner|home/i,
+    /web|online|internet/i, /new|lead/i,
+  ];
+  let value = '';
+  for (const re of hints) { value = opts.find((o) => re.test(o)); if (value) break; }
+  if (!value && field.defaultValue) value = field.defaultValue;
+  if (!value && opts.length) value = opts[0];
+  if (!value) value = /source|how/i.test(field.name) ? 'Website' : 'Website lead';
+  return Number(field.maxValuesAllowed) > 1 && !Array.isArray(value) ? [value] : value;
+}
+
+function requiredMap(fields, lead) {
+  const out = {};
+  for (const f of fields) out[f.id] = requiredValue(f, lead);
+  return out;
 }
 
 async function sendJobTread(lead, note) {
   if (!process.env.JOBTREAD_GRANT_KEY) return { ok: false, skipped: true };
-  const { orgId, emailField, phoneField } = await jobTreadSetup();
+  const { orgId, emailField, phoneField, accountRequired, contactRequired, locationRequired } = await jobTreadSetup();
   const a = await pave({
-    createAccount: { $: { organizationId: orgId, name: lead.name, type: 'customer', suffixIfNecessary: true }, createdAccount: { id: {} } },
+    createAccount: {
+      $: { organizationId: orgId, name: lead.name, type: 'customer', suffixIfNecessary: true, customFieldValues: requiredMap(accountRequired, lead) },
+      createdAccount: { id: {} },
+    },
   });
   const accountId = a.createAccount.createdAccount.id;
-  const cf = {};
+  const cf = requiredMap(contactRequired, lead);
   if (emailField) cf[emailField] = lead.email;
   if (phoneField) cf[phoneField] = lead.phone;
   const c = await pave({
@@ -181,7 +225,7 @@ async function sendJobTread(lead, note) {
   const contactId = c.createContact.createdContact.id;
   const extras = [];
   if (lead.address) {
-    extras.push(pave({ createLocation: { $: { accountId, contactId, name: lead.address.slice(0, 120), address: lead.address }, createdLocation: { id: {} } } })
+    extras.push(pave({ createLocation: { $: { accountId, contactId, name: lead.address.slice(0, 120), address: lead.address, customFieldValues: requiredMap(locationRequired, lead) }, createdLocation: { id: {} } } })
       .catch((e) => `location: ${e.message}`));
   }
   extras.push(pave({ createComment: { $: { targetId: accountId, targetType: 'account', message: note }, createdComment: { id: {} } } })
