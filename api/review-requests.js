@@ -21,8 +21,8 @@ const MONTHLY_CAP = Number(process.env.REVIEW_MONTHLY_CAP || 30);
 const MARK = 'pwpvt.com/review'; // every review text contains this, so Twilio history shows who already got one
 
 const TEXTS = {
-  home: (first) => `Hi ${first}, it's Gabe from Painting With Purpose. We hope we impressed you! We loved working on your home. In our line of work a review means a ton, and your honest feedback helps us keep getting better. Would you leave us a quick one? ${REVIEW_URL}\n\nReply STOP to opt out.`,
-  business: (first) => `Hi ${first}, it's Gabe from Painting With Purpose. Thanks for trusting us with your property, we really enjoyed working with your team. If you have a minute, a quick Google review helps a ton and your honest feedback helps us keep getting better. ${REVIEW_URL}\n\nReply STOP to opt out.`,
+  home: (first) => `Hi ${first}, it's Gabe from Painting With Purpose. We hope we impressed you! We loved working on your home. In our line of work a review means a ton, and your honest feedback helps us keep getting better. Would you leave us a quick one? ${REVIEW_URL}`,
+  business: (first) => `Hi ${first}, it's Gabe from Painting With Purpose. Thanks for trusting us with your property, we really enjoyed working with your team. If you have a minute, a quick Google review helps a ton and your honest feedback helps us keep getting better. ${REVIEW_URL}`,
 };
 const PICTURES = { home: `${SITE}/assets/review/home.jpg`, business: `${SITE}/assets/review/business.jpg` };
 
