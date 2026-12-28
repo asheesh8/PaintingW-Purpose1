@@ -80,17 +80,18 @@
       "source": "/purpose/",
       "destination": "/purpose",
       "permanent": true
-    },
-    {
-      "source": "/review",
-      "destination": "https://www.google.com/maps/place//data=!4m3!3m2!1s0x4cca7b364038afbd:0xb705952d390337b8!12e1?source=g.page.m.ia._&laa=nmx-review-solicitation-ia2",
-      "permanent": false
     }
   ],
   "crons": [
     {
       "path": "/api/review-requests",
       "schedule": "0 23 * * *"
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/review",
+      "destination": "/api/review"
     }
   ]
 }
