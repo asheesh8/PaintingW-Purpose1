@@ -2,8 +2,8 @@
 // Once a day at about 6 PM Eastern (Vercel cron in vercel.json), this finds JobTread jobs that were
 // closed in the last few days and texts each customer a thank-you picture and the Google review link
 // (www.pwpvt.com/review), from the same Twilio number as the lead alerts (TWILIO_FROM).
-//   - Customers whose "Customer Type" is Business Owner get the commercial text and picture; everyone else
-//     gets the home one.
+//   - Customers whose "Customer Type" is Homeowner (or blank) get the home text and picture; Business Owner
+//     and any other type get the commercial one.
 //   - Each phone number gets one review request ever: before sending, Twilio's own message history is
 //     checked for an earlier one to that number.
 //   - At most REVIEW_MONTHLY_CAP (default 30) a calendar month.
@@ -106,11 +106,13 @@ async function candidate(job) {
     contacts = contacts.concat(await accountContacts(account.id));
   }
   const contact = contacts.find((c) => toE164(fieldValue(c, /phone|mobile|cell/i))) || contacts[0] || {};
-  const type = /business|commercial/i.test(fieldValue(account, /customer\s*type/i)) ? 'business' : 'home';
+  // Homeowners (or no type set) get the home text; Business Owner and any other type get the commercial one.
+  const customerType = fieldValue(account, /customer\s*type/i);
+  const type = !customerType || /home/i.test(customerType) ? 'home' : 'business';
   return {
     jobId: job.id, job: [job.number, job.name].filter(Boolean).join(' '), closedOn: job.closedOn,
     customer: account.name || '', contact: contact.name || '', first: firstName(contact.name || account.name),
-    phone: toE164(fieldValue(contact, /phone|mobile|cell/i)), type,
+    phone: toE164(fieldValue(contact, /phone|mobile|cell/i)), customerType, type,
   };
 }
 
