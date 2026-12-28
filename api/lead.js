@@ -139,7 +139,7 @@ async function pave(query) {
   const r = await fetch(JT_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query: { $: { grantKey: process.env.JOBTREAD_GRANT_KEY }, ...query } }),
+    body: JSON.stringify({ query: { $: { grantKey: String(process.env.JOBTREAD_GRANT_KEY).trim().replace(/^["']|["']$/g, "") }, ...query } }),
   });
   const text = await r.text();
   let j = null;
