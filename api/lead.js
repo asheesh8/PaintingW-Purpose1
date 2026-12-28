@@ -45,6 +45,46 @@ function looksLikeSpam(lead) {
   return false;
 }
 
+// Sales pitches and scams that get past the hard spam checks (SEO and review sellers, marketing
+// agencies, estimating and staffing services, "do you have room for a new client" scams).
+// These are not dropped, so a real lead is never lost: they still reach the inbox and the CRM,
+// marked as possible spam, but they skip JobTread and the text alert.
+const PITCH_STRONG = [
+  /\bseo\b|search engine|top 3|first page of google|google (results|ranking|maps ranking)|rank(ing)? (higher|on google|in google)/i,
+  /backlinks?|followers|engagement|digital marketing|marketing (agency|services)|social media (management|growth|marketing)/i,
+  /web ?(site)? ?design|website (redesign|development|audit)|app development|lead generation|more (leads|customers|clients|jobs)/i,
+  /(verified|positive|google|5[- ]star) reviews?|review writer|reviews? (service|platform)|trustpilot/i,
+  /business inquiry|\bb2b\b|vendor|trade[- ]partner|takeoffs?|xactimate|estimating (services|support|capacity)|outsourc/i,
+  /virtual assistant|staffing|recruit(ing|ment)|business (loan|funding)|merchant (services|processing)|line of credit/i,
+  /whatsapp|telegram|wa\.me|no upfront (payment|cost)|money[- ]back/i,
+  /room for a new client|short ?list|google drive|drawings and specs|open to seeing the scope|share the (files|scope|drawings)/i,
+  /https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|co|biz|info|me)\/\S*/i,
+];
+const PITCH_WEAK = [
+  /i (noticed|came across|found) your|your (website|site) looks|quick question/i,
+  /guarantee(d)?|\d+% off|limited time|free (audit|trial|demo)|\b\d-minute video/i,
+  /local businesses|we help|we specialize|\bour (premium )?services|fully done for you/i,
+  /reach me (via|through|at) (my )?(e-?mail|\S+@)|contact me (via|through) (my )?e-?mail/i,
+];
+const PITCH_DOMAIN = /(marketing|seo|digital|media|agency|leads|growth|hiring|staffing|estimating|bids|consult|webdesign|websolutions)/i;
+
+function pitchCheck(lead) {
+  const text = [lead.msg, lead.timing, lead.heard, lead.name].join(' ');
+  const reasons = [];
+  let score = 0;
+  for (const re of PITCH_STRONG) if (re.test(text)) { score += 2; reasons.push(text.match(re)[0].trim().slice(0, 40)); }
+  for (const re of PITCH_WEAK) if (re.test(text)) { score += 1; reasons.push(text.match(re)[0].trim().slice(0, 40)); }
+  if (/\S+@\S+\.\w+/.test(lead.msg || '')) { score += 1; reasons.push('email address in message'); }
+  const domain = (lead.email.split('@')[1] || '');
+  if (PITCH_DOMAIN.test(domain)) { score += 2; reasons.push(`email domain ${domain}`); }
+  if (/^(sales|marketing|staffing|seo|leads|growth|partnerships?)@/i.test(lead.email)) { score += 1; reasons.push('sales mailbox'); }
+  const digits = lead.phone.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+  if (/^(\d)\1{9}$/.test(digits) || /^(1234567890|0123456789)$/.test(digits)) { score += 2; reasons.push('fake phone'); }
+  const zip = (lead.address.match(/\b\d{5}\b/) || [])[0];
+  if ((zip && !/^05/.test(zip)) || /^(n\/?a|none|-)$/i.test(lead.address.trim())) { score += 1; reasons.push('address outside Vermont'); }
+  return { flagged: score >= 2, score, reasons };
+}
+
 function emailHtml(lead) {
   const row = (label, value) => value
     ? `<tr><td style="padding:10px 0;border-bottom:1px solid #e6edf2;color:#5b6b78;font-size:13px;width:140px;vertical-align:top">${esc(label)}</td>` +
@@ -71,10 +111,11 @@ function emailHtml(lead) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f6;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:10px;overflow:hidden">
 <tr><td style="background:#105677;padding:22px 28px">
-<p style="margin:0;color:#68ABE4;font-size:12px;letter-spacing:.08em;text-transform:uppercase">New estimate request</p>
+<p style="margin:0;color:#68ABE4;font-size:12px;letter-spacing:.08em;text-transform:uppercase">${lead.pitch ? 'Possible spam or sales pitch' : 'New estimate request'}</p>
 <p style="margin:6px 0 0;color:#ffffff;font-size:22px;font-weight:600">${esc(lead.name)}${lead.service ? ` <span style="font-weight:400;color:#cfe3f3">· ${esc(lead.service)}</span>` : ''}</p>
 </td></tr>
 <tr><td style="padding:24px 28px 8px">
+${lead.pitch ? `<p style="margin:0 0 16px;padding:12px 14px;background:#fff4e5;border-radius:6px;color:#7a4b00;font-size:13px;line-height:1.5">This looks like a sales pitch or spam (${esc(lead.pitch.join(', '))}), so it was not added to JobTread. If it is a real customer, reply as usual.</p>` : ''}
 ${btn(`mailto:${esc(lead.email)}?subject=${encodeURIComponent('Your painting estimate request')}`, 'Reply by email', true)}${lead.phone ? btn(`tel:${esc(tel)}`, 'Call', false) + btn(`sms:${esc(tel)}`, 'Text', false) : ''}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px">${rows}</table>
 ${project}
@@ -87,6 +128,7 @@ Sent from the estimate form on pwpvt.com${lead.source ? ` (${esc(lead.source)})`
 
 function emailText(lead) {
   return [
+    lead.pitch ? `POSSIBLE SPAM OR SALES PITCH (${lead.pitch.join(', ')}). Not added to JobTread.\n` : null,
     `New estimate request from ${lead.name}`, '',
     `Email: ${lead.email}`, `Phone: ${lead.phone}`,
     lead.address ? `Address: ${lead.address}` : null, lead.service ? `Service: ${lead.service}` : null,
@@ -105,7 +147,7 @@ async function sendEmail(lead) {
       from: LEAD_FROM,
       to: LEAD_TO,
       reply_to: lead.email,
-      subject: `New estimate request: ${lead.name}${lead.service ? ` (${lead.service})` : ''}`,
+      subject: `${lead.pitch ? 'Possible spam: ' : 'New estimate request: '}${lead.name}${lead.service ? ` (${lead.service})` : ''}`,
       html: emailHtml(lead),
       text: emailText(lead),
     }),
@@ -282,7 +324,13 @@ module.exports = async function handler(req, res) {
     source: b.source, consent_text: clip(b.consent_text, 1000), hp_fax2: '',
   };
 
+  const pitch = pitchCheck(lead);
+  if (pitch.flagged) {
+    lead.pitch = pitch.reasons;
+    console.log('lead flagged as possible pitch', pitch.score, pitch.reasons.join(' | '));
+  }
   const crmMessage = [
+    pitch.flagged && `[Possible spam or sales pitch: ${pitch.reasons.join(', ')}]`,
     lead.service && `Service: ${lead.service}`, lead.address && `Address: ${lead.address}`,
     lead.timing && `Timing: ${lead.timing}`, lead.heard && `Heard about us: ${lead.heard}`,
     lead.msg && `\n${lead.msg}`, portalBody.page && `\nForm: pwpvt.com${portalBody.page}`,
@@ -297,8 +345,8 @@ module.exports = async function handler(req, res) {
     sendCrm(lead, crmMessage).catch(fail),
     sendPortal(portalBody).catch(fail),
     sendEmail(lead).catch(fail),
-    sendSms(lead).catch(fail),
-    sendJobTread(lead, jtNote).catch(fail),
+    pitch.flagged ? { ok: false, skipped: true } : sendSms(lead).catch(fail),
+    pitch.flagged ? { ok: false, skipped: true } : sendJobTread(lead, jtNote).catch(fail),
   ]);
   if (!crm.ok && !crm.skipped) console.error('crm intake failed', crm.error);
   if (!portal.ok && !portal.skipped) console.error('portal-lead failed', portal.error);
