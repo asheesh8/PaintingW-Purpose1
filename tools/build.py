@@ -30,6 +30,7 @@ SOCIALS = [(n, u) for n, u in (('Instagram', IG), ('Facebook', FB), ('LinkedIn',
 
 MENU = [('index.html', 'Home'), ('work.html', 'Work'), ('services.html', 'Services'),
         ('about.html', 'About'), ('purpose.html', 'Purpose'), ('careers.html', 'Careers'), ('contact.html', 'Contact')]
+# projects that once had a page of their own (they get a redirect stub); newer ones only need COLLAGE and LEAD
 ORDER = ['project-sigma-phi-house.html', 'project-queen-anne-victorian.html', 'project-library.html',
          'project-built-ins-and-porch.html', 'project-lake-cottage.html', 'project-red-shingle-colonial.html',
          'project-dealership.html']
@@ -37,7 +38,8 @@ ORDER = ['project-sigma-phi-house.html', 'project-queen-anne-victorian.html', 'p
 LEAD = {'project-sigma-phi-house.html': 'assets/hero/sigma-wide.jpg', 'project-queen-anne-victorian.html': 'assets/hero/victorian-wide.jpg',
         'project-library.html': 'assets/hero/library-wide.jpg', 'project-built-ins-and-porch.html': 'assets/img/pwp-1094.jpg',
         'project-lake-cottage.html': 'assets/img/pwp-0701.jpg', 'project-red-shingle-colonial.html': 'assets/img/pwp-0631.jpg',
-        'project-dealership.html': 'assets/img/pwp-1337.jpg'}
+        'project-dealership.html': 'assets/img/pwp-1337.jpg', 'project-navy-recruiting-office.html': 'assets/img/pwp-navy-office-lounge.jpg',
+        'project-residential-interior.html': 'assets/img/pwp-cc-interior-living.jpg', 'project-kitchen-and-staircase.html': 'assets/img/pwp-cc-kitchen-full.jpg'}
 MORE = {'project-sigma-phi-house.html': 'assets/img/pwp-0179-door.jpg', 'project-queen-anne-victorian.html': 'assets/img/pwp-0058-gable.jpg',
         'project-library.html': 'assets/img/pwp-0856.jpg', 'project-built-ins-and-porch.html': 'assets/img/pwp-1094-shelves.jpg',
         'project-lake-cottage.html': 'assets/img/pwp-0686.jpg', 'project-red-shingle-colonial.html': 'assets/img/pwp-0631-windows.jpg',
@@ -728,8 +730,8 @@ page('contact.html', 'Request a proposal · Painting With Purpose', f'Request yo
 # Each tile opens the job: its story, its scope and every photo of it, prep included. Sizes: xl and l are the signature
 # jobs, t is a tall frame, w a wide one, m a single cell. Order is the reading order; the grid packs the gaps.
 NEVER = {'assets/img/pwp-0735.jpg', 'assets/img/pwp-1343.jpg'}
-COLLAGE = [('project-sigma-phi-house.html', 'xl'), ('ext-07', 't'), ('com-02', 'l'), ('project-queen-anne-victorian.html', 'xl'),
-           ('int-03', 'w'), ('ext-02', 't'), ('project-library.html', 'xl'), ('deck-02', 'm'), ('ext-05', 't'),
+COLLAGE = [('project-sigma-phi-house.html', 'xl'), ('ext-07', 't'), ('project-navy-recruiting-office.html', 'l'), ('com-02', 'l'), ('project-queen-anne-victorian.html', 'xl'),
+           ('int-03', 'w'), ('ext-02', 't'), ('project-residential-interior.html', 'l'), ('project-library.html', 'xl'), ('deck-02', 'm'), ('ext-05', 't'), ('project-kitchen-and-staircase.html', 'l'),
            ('project-built-ins-and-porch.html', 'l'), ('int-02', 'w'), ('ext-04', 't'), ('project-red-shingle-colonial.html', 'l'),
            ('int-01', 'm'), ('deck-04', 't'), ('project-lake-cottage.html', 'l'), ('deck-01', 'w'), ('ext-03', 't'), ('ext-06', 't'),
            ('project-dealership.html', 'l'), ('ext-08', 'm'), ('deck-03', 'w'), ('ext-09', 't'), ('int-04', 'm'), ('ext-01', 'm'),

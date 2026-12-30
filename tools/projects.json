@@ -195,5 +195,106 @@
    "Lake Cottage"
   ],
   "loc": "Burlington"
+ },
+ "project-navy-recruiting-office.html": {
+  "file": "project-navy-recruiting-office.html",
+  "hero": "assets/img/pwp-navy-office-lounge.jpg",
+  "title": "Navy Recruiting Office",
+  "kind": "Commercial · Interior",
+  "lede": "A South Burlington office in Navy blue and gold, painted around the people who work there.",
+  "facts": "<dt>Location</dt><dd>South Burlington, Vermont</dd><dt>Type</dt><dd>Commercial, interior</dd><dt>Surfaces</dt><dd>Walls, chair rail, trim</dd><dt>Prep</dt><dd>Sticker removal, patch, caulk</dd><dt>Primer</dt><dd>Sherwin-Williams ProMar 200, white</dd><dt>Walls above rail</dt><dd>High Reflective White, latex, eggshell</dd><dt>Walls below rail</dt><dd>Salty Dog, satin</dd><dt>Chair rail</dt><dd>Cheerful, latex, semi-gloss</dd><dt>Trim</dt><dd>High Reflective White, latex, semi-gloss</dd>",
+  "palette": "<div class=\"sw\"><i style=\"background:#234058\"></i><span>Salty Dog</span><span class=\"meta\">SW 9177</span></div><div class=\"sw\"><i style=\"background:#FFC723\"></i><span>Cheerful</span><span class=\"meta\">SW 6903</span></div><div class=\"sw\"><i style=\"background:#F7F7F1\"></i><span>High Reflective White</span><span class=\"meta\">SW 7757</span></div>",
+  "gallery": [
+   [
+    "g-wide",
+    "assets/img/pwp-navy-office-hall.jpg"
+   ],
+   [
+    "g-narrow",
+    "assets/img/pwp-navy-office-counter.jpg"
+   ]
+  ],
+  "text": [
+   "Old stickers came off the walls, and furniture was moved so the crew could reach every area. Floors were covered, and the walls were patched and caulked before the finish coats.",
+   "The walls took two to four coats, with white above the chair rail and blue below. The gold rail between them took four. The crew kept the workspace safe for the staff throughout.",
+   "The client was thrilled with the result and left a 5-star review."
+  ],
+  "next": [
+   "project-residential-interior.html",
+   "Residential Interior"
+  ],
+  "loc": "South Burlington"
+ },
+ "project-residential-interior.html": {
+  "file": "project-residential-interior.html",
+  "hero": "assets/img/pwp-cc-interior-living.jpg",
+  "title": "Residential Interior",
+  "kind": "Residential · Interior",
+  "lede": "A living room and bathroom in one soft, warm cream, with white trim and ceilings.",
+  "facts": "<dt>Location</dt><dd>Chittenden County</dd><dt>Type</dt><dd>Residential, interior</dd><dt>Surfaces</dt><dd>Walls, ceilings, trim, baseboard heaters</dd><dt>Living room walls</dt><dd>Benjamin Moore Regal Select, matte</dd><dt>Bathroom walls</dt><dd>Benjamin Moore Aura Bath &amp; Spa, matte</dd><dt>Trim</dt><dd>Benjamin Moore Regal Select, semi-gloss, white</dd><dt>Ceilings</dt><dd>Benjamin Moore Waterborne Ceiling Paint, ultra flat, white</dd>",
+  "palette": "<div class=\"sw\"><i style=\"background:#F0E6D2\"></i><span>Cappuccino Froth</span><span class=\"meta\">CSP-1055</span></div><div class=\"sw\"><i style=\"background:#FFFFFF\"></i><span>White</span><span class=\"meta\">Trim and ceilings</span></div>",
+  "gallery": [
+   [
+    "g-wide",
+    "assets/img/pwp-cc-interior-fireplace.jpg"
+   ],
+   [
+    "g-wide",
+    "assets/img/pwp-cc-interior-room.jpg"
+   ],
+   [
+    "g-narrow",
+    "assets/img/pwp-cc-interior-doorway.jpg"
+   ],
+   [
+    "g-narrow",
+    "assets/img/pwp-cc-interior-bath.jpg"
+   ]
+  ],
+  "text": [
+   "We painted the kitchen first, then came back for the living room and bathroom. The living room work covered the walls, ceiling, trim and baseboard heaters, and the bathroom had a similar scope.",
+   "Once the first living room color was on the walls, it was not what the homeowner had imagined. We changed the color, and the whole room came together the way they wanted."
+  ],
+  "next": [
+   "project-kitchen-and-staircase.html",
+   "Kitchen and Staircase"
+  ],
+  "loc": "Chittenden County"
+ },
+ "project-kitchen-and-staircase.html": {
+  "file": "project-kitchen-and-staircase.html",
+  "hero": "assets/img/pwp-cc-kitchen-full.jpg",
+  "title": "Kitchen and Staircase",
+  "kind": "Residential · Interior",
+  "lede": "A kitchen and staircase that had been primed but never painted, finished at last.",
+  "facts": "<dt>Location</dt><dd>Chittenden County</dd><dt>Type</dt><dd>Residential, interior</dd><dt>Surfaces</dt><dd>Kitchen and staircase walls</dd><dt>Prep</dt><dd>Spackle, patch, sand</dd><dt>Kitchen walls</dt><dd>Benjamin Moore, Silver Crest</dd><dt>Staircase walls</dt><dd>Benjamin Moore Ben, Antique Lace, eggshell</dd>",
+  "palette": "<div class=\"sw\"><i style=\"background:#D7DED6\"></i><span>Silver Crest</span><span class=\"meta\">1583</span></div><div class=\"sw\"><i style=\"background:#F7E9CA\"></i><span>Antique Lace</span><span class=\"meta\">922</span></div>",
+  "gallery": [
+   [
+    "g-narrow",
+    "assets/img/pwp-cc-kitchen-sink.jpg"
+   ],
+   [
+    "g-wide",
+    "assets/img/pwp-cc-kitchen-cabinets.jpg"
+   ],
+   [
+    "g-wide",
+    "assets/img/pwp-cc-stairs-up.jpg"
+   ],
+   [
+    "g-wide",
+    "assets/img/pwp-cc-stairs-down.jpg"
+   ]
+  ],
+  "text": [
+   "Previous owners had primed the whole house, but the paint never went on. We patched holes and cracks with spackle, then sanded the walls so they were ready for color.",
+   "The staircase had hard-to-reach places that called for professional care. Both spaces now have the fresh coat of paint they were waiting for."
+  ],
+  "next": [
+   "project-navy-recruiting-office.html",
+   "Navy Recruiting Office"
+  ],
+  "loc": "Chittenden County"
  }
 }
